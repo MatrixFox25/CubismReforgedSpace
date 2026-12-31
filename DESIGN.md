@@ -1,7 +1,7 @@
 # Design
 
-What the add-on does. The facts about Cubism and Minecraft behind it, with sources, are in
-[docs/cubism-integration.md](docs/cubism-integration.md).
+What the add-on does. The facts behind it, with sources, are in [docs/cubism-integration.md](docs/cubism-integration.md) and
+[docs/ad-astra-integration.md](docs/ad-astra-integration.md).
 
 ## The idea
 
@@ -25,17 +25,18 @@ the player is in Cubism's near space again, and its gravity takes over.
 - Cubism's region can hold blocks only from Y -64 to 319, as it shares the overworld's build height. Most of its space is
   outside of that, so nothing can be built or generated there.
 - Cubism switches off structures and features in that region on purpose. Using it would mean changing Cubism.
+- **The overworld can unload** once nobody is in it. In Cubism's own space the player is still in the overworld.
 
-## First version
+## The two stages
 
-In:
+**Stage 1, space around the home planet.** One space dimension, empty but for the planet. Leaving and coming back by flying,
+with no portal, item or rocket. Weightless movement. A crossing without a loading screen. Works without Ad Astra.
 
-- One space dimension, empty but for the planet in the sky.
-- Leaving and coming back by flying. No portal, item or rocket needed.
-- Weightless movement.
-- Singleplayer and dedicated servers.
+**Stage 2, the planets of Ad Astra.** The Moon, Mars, Venus, Mercury and Glacio become cubes that a player can walk around,
+with the terrain, blocks, mobs and structures of Ad Astra. All of them stand in the same space dimension, and a player flies
+from one to the other. Ad Astra is then required.
 
-Not in: oxygen, suits, rockets, asteroids, other planets, ships, new blocks or items. See "Later" in [PLAN.md](PLAN.md).
+Not in either: asteroids, ships of Create Aeronautics, new blocks or items. See "Later" in [PLAN.md](PLAN.md).
 
 ## Leaving the overworld
 
@@ -84,13 +85,48 @@ is about 107 blocks wide, on a Huge one about 223.
 
 Two limits of this:
 
-- Where the altitude cap applies (Colossal and larger), the planet looks different after the change. The fade hides it.
+- Where the altitude cap applies (Colossal and larger), the planet looks different after the change. These sizes use the fade.
 - **The view has to roll.** In Cubism's near space, "up" points away from the planet. In the space dimension "up" is always
   +Y. Over the up face the two agree. Over a side face they differ by a quarter turn, and over the down face by half a turn.
   The camera starts with the roll it had and eases upright over about two seconds. The player looks at the same point all
   the time. This is only for the eyes: movement is upright at once.
 
-The change shows a short fade to black and not the "Loading terrain" screen.
+## Making it seamless
+
+The goal is the effect of Immersive Portals: the player flies on and does not notice the change. That mod is **not** used:
+
+- It works by keeping both dimensions loaded and drawn at once. That is the opposite of letting the overworld unload.
+- It changes the same parts of the game as Cubism: level renderer, camera, chunk sending, movement. The two were not tried
+  together, and each would need changes for the other.
+
+This add-on does not need it. Immersive Portals solves the hard case, where there is terrain on both sides of a portal. Here
+**nothing is near the player on either side**, only the planet far away, and the scaled copy puts that in the same place on
+screen. What is left is to hide the moment of the change:
+
+1. When a player comes near the exit, the server loads the few empty chunks at the place of arrival.
+2. At the change, the client shows the last frame it drew in place of a loading screen.
+3. It drops that frame as soon as the new sky is drawn with the right look and position.
+4. Speed, look and held keys go on.
+
+The aim is a hold of a few frames, too short to notice. A longer wait, such as on a slow server, holds the frame longer. A
+fade to black is the fallback, as a setting.
+
+Coming back works in the same way. The ground is hundreds of blocks below on arrival and loads while the player falls.
+
+The roll over the side and down faces is what is most likely to spoil the effect. If easing it is not good enough, the space
+dimension needs a free "up". See milestone 5 in [PLAN.md](PLAN.md).
+
+## Letting the overworld unload
+
+Once the last player has left, the game stops ticking entities in the overworld after 15 seconds and unloads its chunks. Two
+things stay:
+
+- **Spawn chunks.** Vanilla keeps them loaded in the overworld always. The game rule `spawnChunkRadius` set to 0 lets them go
+  too. The add-on does not change this rule by itself, as farms at spawn may depend on it. The README will tell how.
+- **Force-loaded chunks**, from `/forceload` or a chunk loader. They stay, as their owner wants.
+
+The dimension itself is never removed: its clock goes on, but without chunks it costs next to nothing. Planets have no spawn
+chunks, so they unload by themselves.
 
 ## Coming back
 
@@ -103,7 +139,7 @@ Both are 60 blocks away from the exit, and arrival in space is 16 blocks away fr
 this stops a player from bouncing between the dimensions.
 
 From there Cubism pulls the player down. This is a real fall from hundreds of blocks and kills a player who has no elytra or
-other way to land, as falling from Cubism's space does today. See open decision 3 in [PLAN.md](PLAN.md).
+other way to land, as falling from Cubism's space does today.
 
 Dying in space uses the normal respawn point. Beds and respawn anchors do not work in space.
 
@@ -154,10 +190,64 @@ Until the map is ready (it can take a minute or more in a new world), a plain cu
 
 Limit: this planet is less detailed than Cubism's view from near space. Buildings do not show on it.
 
+## Stage 2: the planets
+
+### Each planet is a Cubism cube
+
+Ad Astra makes its planets with the vanilla noise generator, the same height range and the same sea level as the overworld.
+That is just what Cubism folds into a cube. So the add-on does not remake the planets. It gives Ad Astra's own dimensions a
+cube shape, and Ad Astra still supplies what is on them. A player can walk over their edges as on the home planet, and each
+has its own near space and gravity.
+
+Cubism now makes a cube only of the overworld and the Nether. **It needs a change to allow more.** The list is in
+[PLAN.md](PLAN.md).
+
+### Where they are
+
+All planets stand in the one space dimension. Each has its own 256-block arrival shell, and leaving, arriving and returning
+work as for the home planet.
+
+| Planet | Size | Exit altitude over a face | Width in space | Place in space (X, Z) |
+|---|--:|--:|--:|---|
+| Home | as chosen for the world | see above | see above | 0, 0 |
+| Moon | 16 chunks, 256 blocks | 676 | 81 | 1200, 0 |
+| Mercury | 24 chunks, 384 blocks | 723 | 107 | -6000, 0 |
+| Mars | 32 chunks, 512 blocks | 770 | 128 | 0, 4000 |
+| Venus | 48 chunks, 768 blocks | 864 | 158 | 0, -4000 |
+| Glacio | 48 chunks, 768 blocks | 864 | 158 | 0, 12000 |
+
+Sizes and places are first guesses, to be tuned by playing. A size is fixed once a world has the planet. Every planet is drawn
+in the sky, and one that is far away is never smaller than a bright dot.
+
+### Getting there
+
+Floating is slow, so a player far from every planet can go faster: holding sprint speeds up to 40 blocks per second, and it
+slows down again near a planet. The Moon is then about 20 seconds away, Mars about a minute and a half, and Glacio about five
+minutes.
+
+### Rules of Ad Astra
+
+- **Gravity** of each planet stays, but the add-on applies it. Ad Astra always pulls along Y, which is wrong near an edge and in
+  near space of a cube.
+- **Air, heat and cold** on the planets stay as in Ad Astra.
+- **Space** gets the rules of Ad Astra's own orbits: no air, and very cold. Anyone can fly there, but staying needs a space
+  suit. See open decision 6 in [PLAN.md](PLAN.md).
+- **Sky:** airless planets get a black sky by day, the others the sky colors of Ad Astra. Pictures of planets in Ad Astra's sky
+  are left out where the real cube can be seen.
+- **Orbits** of Ad Astra are not used, as the space dimension takes their place. They are not removed, so space stations in
+  them stay reachable by rocket.
+- **Rockets** come last. Ad Astra's rockets leave at Y 600 and land at the same X and Z on the target, and neither fits a cube.
+  The aim is that a rocket flies into the space dimension like a player does.
+
+### Only new worlds
+
+If a world already has an Ad Astra planet, its old flat chunks would stay in the middle of the new cube. The add-on must see
+this and keep that planet flat, with a message in the log.
+
 ## Settings
 
-Server: turn the add-on's transition on or off, exit altitude cap, cooldown. Client: fade and roll on arrival, on or off.
-Nothing else until someone needs it.
+Server: turn the add-on's transition on or off, exit altitude cap, cooldown, top speed in space. Client: held frame or fade,
+roll on arrival on or off. Nothing else until someone needs it.
 
 ## How the code is split
 
@@ -165,9 +255,10 @@ Nothing else until someone needs it.
 |---|---|---|
 | Geometry | Exit, arrival and return positions | Plain math only, so unit tests need no game |
 | Cubism link | Every call into Cubism | Cubism, Minecraft |
+| Ad Astra link | Every call into Ad Astra (stage 2) | Ad Astra, Minecraft |
 | Travel | When a player changes dimension, and how | Geometry, Cubism link |
 | Weightlessness | Gravity and movement in space | Minecraft |
-| Sky (client only) | Stars, sun, planet, fade, roll on arrival | Cubism link |
+| Sky (client only) | Stars, sun, planets, held frame, roll on arrival | Cubism link |
 
-The Cubism link is the only part that names Cubism's classes. Cubism has no public API and is still changing, so a new
-version of it should break one place only.
+Only the two links name classes of the other mods. Cubism has no public API and is still changing, so a new version of it
+should break one place only. Geometry takes a list of planets from the start, also while it holds only the home planet.

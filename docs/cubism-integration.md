@@ -91,6 +91,37 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 9. **The far plane of the camera is four times the render distance.** At 2 chunks that is 128 blocks, closer than the planet.
    The planet has to be drawn with its own projection.
 
+10. **The client's look is wrong for a moment.** When it gets a new level, the client makes a new player that looks north
+    (yaw -180) until the server's teleport arrives. It also draws the transition screen twice: once at the change of level, and
+    once while it waits. The held frame has to cover all of this.
+
+## What keeps the overworld loaded
+
+| What | Until when |
+|---|---|
+| Players in it, also in Cubism's space region | They leave |
+| Entities ticking with no players and no forced chunks | 300 ticks after the last player |
+| Cubism's tickets for chunks across edges | They run out when no player renews them (`seam/SeamTrackingView.java`) |
+| Vanilla spawn chunks | Always, unless the game rule `spawnChunkRadius` is 0. The default is 2 |
+| Forced chunks | Their owner removes them |
+
+## What makes a level a cube
+
+Read this for milestone 7.
+
+- `SeamLayout.isSeam` says yes only for the noise settings `cubism:seam` and `cubism:seam_nether`. Nearly everything asks it,
+  through `SeamLayout.of`.
+- The codec of the vanilla noise generator gets an optional field `cubism` with the cube settings, for **any** noise settings
+  (`mixin/worldgen/NoiseBasedChunkGeneratorMixin.java`). Without a `cubism:` settings id, the field has no effect.
+- Layouts are kept for each dimension, on the server and on the client, and the message to the client holds a map of all cubes.
+  So more than one cube is not a problem there.
+- A cube that is not the Nether has a space region, a surface at Y 64 and a build top at Y 320. These are constants.
+- Local time goes by the dimension type: namespace `cubism`, path starting with `cube_overworld` (`CubismMod.isCubeOverworld`).
+- `PlanetMap` keeps one map for each server, in one file. The client keeps one map. Only a few vanilla biomes have a ground
+  color of their own there.
+- Generating the cube ahead of time is only for the overworld. Other cubes generate as players visit them.
+- The bedrock core is added to every biome, also to those of mods, and does nothing outside a cube.
+
 ## Hooks in NeoForge
 
 | Need | Hook |
@@ -98,7 +129,7 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 | Check each player on the server | `PlayerTickEvent.Post` |
 | Change dimension | `changeDimension` with a `DimensionTransition` |
 | Own sky, no clouds, no weather | `RegisterDimensionSpecialEffectsEvent`, with `renderSky`, `renderClouds` and `renderSnowAndRain` of `IDimensionSpecialEffectsExtension` |
-| Fade in place of the loading screen | `RegisterDimensionTransitionScreenEvent`, which takes a pair of dimensions |
+| Held frame or fade in place of the loading screen | `RegisterDimensionTransitionScreenEvent`, which takes a pair of dimensions |
 | Roll on arrival | `ViewportEvent.ComputeCameraAngles` |
 | Gravity of living things | `Attributes.GRAVITY`, with a transient modifier, from `EntityJoinLevelEvent` |
 
