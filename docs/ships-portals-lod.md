@@ -1,7 +1,7 @@
 # Ships, portals and Distant Horizons
 
-Facts behind the choices in [DESIGN.md](../DESIGN.md). All of this was **read in code, not seen in a running game**, unless
-it says so.
+Facts behind the choices in [DESIGN.md](../DESIGN.md). All of this was **read in code, not seen in a running game**, except
+the section "Trial A".
 
 | Mod | Version read | License |
 |---|---|---|
@@ -31,8 +31,8 @@ competing copy. So both are mods that players install, and **none of their code 
 | Speed | Kept | **Set to zero** |
 | Place | Exact | Pushed out by half its size and 2 blocks |
 
-Only straddling is seamless. **Cubism's ship support uses Sable 2.0.7**, so today the two do not meet. One of them has to
-move.
+Only straddling is seamless. **Cubism's ship support uses Sable 2.0.7**, and trial A
+showed that it does not work with 2.0.6. So Revamped has to allow 2.0.7.
 
 - Its ship code reads a portal as a flat rectangle. The box-shaped portal of Immersive Portals is not for ships.
 - Portals as large as ours must be of the "global" kind. Ships find those too (`IPPortalLookup`), and ships fly through the
@@ -45,8 +45,8 @@ move.
 
 1. **Chunk sending.** `MixinChunkMap_C` of Revamped cancels `ChunkMap.applyChunkTrackingView`, and `ImmPtlChunkTracking`
    sends plain squares around players and portals. Cubism's `ChunkMapMixin` uses that same method to send the chunks across
-   edges. This is true everywhere, with or without a portal near. **Expect missing ground across edges** until Cubism hands
-   its chunks to Revamped. `PortalAPI.addChunkLoaderForPlayer` is a start, but it takes squares.
+   edges. This is true everywhere, with or without a portal near. **Seen in trial A: the ground across edges is missing.**
+   `PortalAPI.addChunkLoaderForPlayer` solves it: it takes squares, and a square of radius 0 is one chunk.
 2. **Drawing.** Both change `LevelRenderer`, `Camera`, `FogRenderer`, and the renderers of Sodium and Distant Horizons.
    Cubism turns the camera and folds the world by the place of the **local player**. In a view through a portal, the camera
    is elsewhere and in another dimension.
@@ -56,7 +56,45 @@ move.
    `RapierPhysicsPipeline`.
 5. **Clipping the world at a portal.** Not looked at together with Cubism's shaders.
 
-Points 1 to 4 come from the code. Whether the game even starts with both is not known.
+## Trial A: both mods in one game
+
+Run on 2026-12-31, with Cubism at `c27683c` (the ship branch), Sable 2.0.7, Create 6.0.10, Aeronautics 1.3.3, and a private
+build of Revamped 2.10.6 that also accepts Sable 2.0.7 for straddling. It ran in a container with a software renderer.
+
+**Each of these broke. The change in the last column was made in a scratch copy of Cubism, and it worked.**
+
+| # | What broke | Why | What helped |
+|---|---|---|---|
+| 1 | The game stops at startup | Revamped overwrites `PlayerList.broadcast`. Three injectors of `PlayerListMixin` find nothing | Make them optional. **Sounds across an edge then need another way, which was not made** |
+| 2 | No ground across an edge | Chunk sending, see above | Ask for each chunk across the edge with `PortalAPI.addChunkLoaderForPlayer` |
+| 3 | That ground arrives but is not drawn, and the planet is not drawn from space | Revamped has its own client chunk store, `ImmPtlClientChunkMap`. The list of chunks in Cubism's `ClientChunkCacheMixin` stays empty | Read the chunks from Revamped's store |
+| 4 | Ships fall straight down in storage, not to the cube | Revamped steps all dimensions together and runs the hooks of other mods itself. It finds a hook by the last part of its name after a `$`, so it skips `cubism$pullToCube` without a message | Rename it without a `$` |
+| 5 | Through a portal, the sky of the cube shows, but not its ground | `TurnedFaces` draws only the world of the local player | Give it the world behind the portal, with the camera moved through the portal, and ask for the chunks of the planet too |
+| 6 | Around a portal with the cube in it, everything is black | `CubeSky` clears the color of the whole screen. A clear ignores the outline of the portal | Draw black in place of the clear |
+
+**What was seen after these changes**
+
+- A player walks over an edge. The ground, water, chests, name tags and block outlines across it look the same as without
+  Revamped, and so does the planet from space. White blocks were a little darker, and nobody looked into why.
+- A flat portal of 40 by 40 blocks, from Cubism's space region to the End with a plain shift and no turn. The other side shows
+  through it from both sides. The player flew through it and back without a loading screen. The longest tick at a crossing
+  took 0.1 to 0.2 seconds.
+- A ship flies over an edge with a player on deck, who stays on it. The player slid 0.79 blocks, and 0.73 without Revamped. The
+  largest step in one tick was 0.60 blocks, and 0.39 without. That is one flight each, so it may be chance.
+- 65 of the 68 game tests pass. `everymixinapplies` also fails without Revamped. `chunksacrosstheedge` asks for Cubism's own
+  view of chunks, which Revamped replaces. **`clientsgettheplaceofacrossing` fails and was not looked into.** In the client,
+  arrows did cross.
+
+**With Sable 2.0.6**, the ship branch fails: `SubLevelEntityCollisionMixin` needs a field that 2.0.7 added. The source of
+Sable's physics library is the same in both versions.
+
+**Not checked**
+
+- A ship through a portal, or any straddling. That is trial B. Only the loading of Revamped's physics library was seen.
+- A global portal, and two portals that meet. The one in the trial was a normal portal.
+- A dedicated server with a real client, a second player, and Sodium, shader packs or Distant Horizons.
+- The view with more than one cube in sight. The change for point 5 draws one.
+- The frame time. A software renderer says nothing about it.
 
 ## What stops a ship in Cubism's near space
 

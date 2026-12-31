@@ -10,8 +10,8 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
 | Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `3da887e` |
 | Mod id | `cubismspace` |
-| Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.6 or 2.0.7, to be settled in trial A** |
-| Portals | Immersive Portals Revamped 2.10.6, required |
+| Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship branch does not work with 2.0.6 |
+| Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
 | Ad Astra, from milestone 9 on | 1.16.26 for NeoForge 1.21.1, with Resourceful Lib, Resourceful Config and Common Storage Lib |
 
 Do not build on that repository's `main` branch. It is the original mod for Minecraft 26.3.
@@ -36,14 +36,13 @@ Do not build on that repository's `main` branch. It is the original mod for Mine
 
 They come first, right after milestone 0. Their code is thrown away. Each one can change the plan.
 
-**Trial A: Cubism and Immersive Portals Revamped.** Use the ship branch of Cubism, and Sable in the version that Revamped
-needs for straddling.
-- [ ] The game starts, alone and with Sable, Create and Aeronautics.
-- [ ] Walk along an edge of a Tiny cube. Is the ground across it there? If not: how much of Cubism has to change to hand its
-      chunks over?
-- [ ] Put one portal from Cubism's near space to another dimension by command. Look through it, from both sides. Walk through
-      it.
-- [ ] Fly a ship over an edge, as Cubism's own test does.
+**Trial A: Cubism and Immersive Portals Revamped. Done, 2026-12-31. They can work together, with small changes to Cubism.**
+What was seen, what had to change and what was not checked is in "Trial A" in
+[docs/ships-portals-lod.md](docs/ships-portals-lod.md).
+- [x] The game starts, alone and with Sable, Create and Aeronautics. Not without a change.
+- [x] Walk over an edge of a cube. The ground across it was missing, and is there after two small changes.
+- [x] Put one portal from Cubism's near space to another dimension. Look and fly through it, from both sides.
+- [x] Fly a ship over an edge, as Cubism's own test does.
 
 **Trial B: one ship through one large portal.**
 - [ ] A ship of 200 blocks with a pilot crosses a global portal of 1800 by 1800 blocks between two empty dimensions, without
@@ -282,8 +281,8 @@ Still open. Work can start without answers.
 
 | Risk | Response |
 |---|---|
-| **Cubism and Immersive Portals Revamped do not work together**: chunk sending, drawing, physics | Trial A, before anything is built on it |
-| **They need different versions of Sable** (2.0.7 and exactly 2.0.6) | Try Cubism's ship branch with 2.0.6. Else ask Revamped for 2.0.7 |
+| **Cubism and Immersive Portals Revamped do not work together**: chunk sending, drawing, physics | Trial A found six clashes and a small change for each. More can show up with Sodium, shader packs and Distant Horizons |
+| **They need different versions of Sable** (2.0.7 and exactly 2.0.6) | Ask Revamped to allow 2.0.7. Trial A ran with a private build that does. Trial B has to show that straddling works with it |
 | **Ships cannot be simulated in Cubism's near space**, for lack of precision | Change 4 of Cubism. Trial B tests the idea |
 | A ship across an edge between two portals tears or sticks | Trial B. Else push ships away from the edges |
 | Revamped is changed often, and mostly by few people | Pin a version. Use its API package where it is enough |
@@ -304,7 +303,7 @@ The user agreed to changes in their Cubism repository. Each is its own pull requ
 
 | # | Change | For |
 |---|---|---|
-| 1 | Hand the chunks across edges to Immersive Portals when it is installed, and draw right for a camera that is not the local player's | Milestone 5 |
+| 1 | Work together with Immersive Portals Revamped: the six points of "Trial A" in [docs/ships-portals-lod.md](docs/ships-portals-lod.md) | Milestone 5. The one about ships: milestone 6 |
 | 2 | Let the "up", mouse look and movement of near space work in a dimension that is not a cube, and follow a ship | Milestones 5 and 6 |
 | 3 | Let an add-on supply the picture of the planet in near space | Milestone 4 |
 | 4 | Put the space region near enough for the physics of ships, and move players who logged out in it | Milestone 6 |
