@@ -182,7 +182,8 @@ the portals**, or move in space. Sable reads the pressure of each dimension from
 code:
 
 - Near a planet with air, it gets thin slowly and ends at a small rest at the portals.
-- In space, and on planets without air, that rest stays: about a quarter of the push at the ground. See open decision 13.
+- In space, and on planets without air, that rest stays: about a quarter of the push at the ground. Else ships
+  would need a new kind of engine.
 - This is only for ships. It is not air to breathe.
 
 **Pull.** Zero in space. The drag of Sable stays, so a ship without power comes to rest and does not drift away for good.
@@ -190,7 +191,13 @@ code:
 **Precision.** Cubism keeps its near space at X -10,000,000. The physics of ships counts in steps of a **whole block** there.
 A ship would jerk or stand still. This needs a change in Cubism.
 
-**Crew.** Without a pull, a player on deck floats. Seats hold them. A deck that pulls is open decision 14.
+**Crew.** A ship pulls its crew toward its own deck, so that they can walk on it in space.
+
+- It works for players, mobs and items on board and just above the deck, along the "down" of the ship, also when it turns.
+- It takes over as the pull of the planet fades, and is the same on both sides of a portal. So nobody is lifted off the deck
+  at a crossing.
+- Whoever jumps off or walks over the rail leaves the pull after a few blocks and floats.
+- It acts on the crew only, never on the ship. Else a ship would push itself.
 
 ## What is "up"
 
@@ -198,7 +205,8 @@ In Cubism's near space, "up" points away from the planet. If space had a fixed "
 more behind a portal, and a ship that left over a side face would seem to lie on its side for the rest of the trip. So:
 
 - **In the region of a planet**, "up" points away from the planet, just as in Cubism's near space. Nothing turns at a portal.
-- **In open space**, "up" stays what it was, and turns with the ship for those on board.
+- **On board of a ship in space**, "up" is that of the ship, as the deck pulls.
+- **In open space**, without a ship, "up" stays what it was.
 - On coming near the next planet, it eases over to that planet.
 
 Cubism already has a camera, mouse look and movement for this, but only inside a cube dimension. It has to be opened up for

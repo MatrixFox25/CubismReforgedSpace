@@ -166,6 +166,9 @@ Done when
 - [ ] The same with two ships tied by a rope, and with a ship across an edge between two portals.
 - [ ] A screen recording from the seat shows no jump. A second player outside sees no jump either.
 - [ ] A ship floats in near space and in space for ten minutes without shaking.
+- [ ] **The deck pulls its crew.** A player walks, jumps and places blocks on deck in space, on a level ship, on one that lies on
+      its side and on one that turns. A mob and an item stay on deck. All of them stay on it through a portal. Jumping off a rail ends
+      the pull. The pull moves no ship.
 - [ ] The server is stopped by force while a ship is halfway through a portal. After the start there is exactly one ship.
 - [ ] A ship of 200, 2000 and 10,000 blocks: the time of the longest tick and frame at the crossing is written down.
 
@@ -261,6 +264,9 @@ Decided by the user, 2026-12-31:
 | Do planets move? | Yes, with distances that are not realistic |
 | May the Cubism repository be changed? | Yes |
 | Can blocks be placed in open space? | Not at first |
+| Do propellers work in space? | Yes, with about a quarter of their push at the ground |
+| Does a deck pull its crew down in space? | Yes |
+| Start with the trials? | Yes, after the design is in a pull request |
 
 Immersive Portals Revamped follows from the first answer. DESIGN.md says why.
 
@@ -271,8 +277,6 @@ Still open. Work can start without answers.
 | 6 | With Ad Astra, should space hurt a player without a space suit? | Yes, as in Ad Astra's orbits | Milestone 10 |
 | 8 | Are the sizes, places and the cruise factor in DESIGN.md right? | Yes, tune later | Milestone 7 |
 | 9 | Should rockets still matter, when ships can fly to space? | They are the quick early way for one player | Milestone 12 |
-| 13 | Do propellers work in space? | Yes, with about a quarter of their push. Else ships need a new kind of engine | Milestone 6 |
-| 14 | Does a deck pull its crew down in space? | No, seats hold players. A pull can come later | Milestone 6 |
 
 ## Main risks
 
@@ -301,7 +305,7 @@ The user agreed to changes in their Cubism repository. Each is its own pull requ
 | # | Change | For |
 |---|---|---|
 | 1 | Hand the chunks across edges to Immersive Portals when it is installed, and draw right for a camera that is not the local player's | Milestone 5 |
-| 2 | Let the "up", mouse look and movement of near space work in a dimension that is not a cube | Milestone 5 |
+| 2 | Let the "up", mouse look and movement of near space work in a dimension that is not a cube, and follow a ship | Milestones 5 and 6 |
 | 3 | Let an add-on supply the picture of the planet in near space | Milestone 4 |
 | 4 | Put the space region near enough for the physics of ships, and move players who logged out in it | Milestone 6 |
 | 5 | Do not kick a floating player in near space | Milestone 2 |
@@ -314,5 +318,5 @@ Useful later: a small public API, and published builds.
 
 ## Later
 
-Ideas only, not planned: engines made for space, a deck that pulls, asteroids with ores, planets from other add-ons of Ad
+Ideas only, not planned: engines made for space, asteroids with ores, planets from other add-ons of Ad
 Astra.
