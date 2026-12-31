@@ -1,7 +1,7 @@
 # Ships, portals and Distant Horizons
 
 Facts behind the choices in [DESIGN.md](../DESIGN.md). All of this was **read in code, not seen in a running game**, except
-the section "Trial A".
+the sections "Trial A" and "Trial B".
 
 | Mod | Version read | License |
 |---|---|---|
@@ -90,24 +90,66 @@ Sable's physics library is the same in both versions.
 
 **Not checked**
 
-- A ship through a portal, or any straddling. That is trial B. Only the loading of Revamped's physics library was seen.
-- A global portal, and two portals that meet. The one in the trial was a normal portal.
 - A dedicated server with a real client, a second player, and Sodium, shader packs or Distant Horizons.
 - The view with more than one cube in sight. The change for point 5 draws one.
 - The frame time. A software renderer says nothing about it.
+
+## Trial B: a ship through a large portal
+
+Run on 2026-12-31 with the same mods and changes. The ship is a tower of 5 by 9 by 5 blocks with a player standing on top. It is
+pushed once and then left alone, in dimensions without pull and drag. The portals are global, 1800 by 1800 blocks, with a plain
+shift. The speeds and places come from the server, in each tick.
+
+| Case | Ship | Player |
+|---|---|---|
+| Up through one portal, between two empty dimensions | Speed 4.000 all the way, 0.200 blocks in each tick, no jump | Stays on deck. Largest step 0.35 blocks |
+| Over the edge where two portals meet at a right angle | Speed 4.243 all the way, no jump | Stays on deck. Largest step 0.23 |
+| Down through a portal at Y -900 | Speed 4.000 all the way, no jump | Stays on deck. Largest step 0.40 |
+| From Cubism's near space, region at X -10,000,000 | Goes through, but **does not move sideways at all** | **Falls through the deck** |
+| The same, region at X 40,000 | Goes through, but moves sideways 41% too fast | **Falls through the deck** |
+
+- **Straddling works with Sable 2.0.7**, once Revamped accepts that version.
+- The player lets go of the ship for a few ticks at the crossing and stands on it again.
+- **A portal low down needs its own type.** `Portal.isPortalValid` refuses one with its middle more than 100 blocks below the
+  world. A subclass of `GlobalTrackedPortal` that overrides it works.
+- **In near space the crew was lost.** The player floated on the deck, went through the portal ahead of the ship, had weight on
+  the other side, fell back through the portal and then through the ship. Between ordinary dimensions, the player lands on the part
+  of the ship that sticks through. Why not here is not known.
+- At the edge of two portals, one of the pictures shows a purple surface in place of the other side. Why is not known.
+
+**Not tried:** three portals at a corner, a seat, a running propeller, a chest, ropes, a second player, delay, a larger ship, and
+stopping the server halfway.
+
+### Rounding
+
+The engine adds each movement in 36 small steps per tick and rounds each to a 32-bit number. This model gives the measured
+values exactly:
+
+| X | Told to move | Measured | Model |
+|--:|--:|--:|--:|
+| 30,000 | 0.100 per tick | 0.0703 | 0.0703 |
+| 41,000 | 0.100 | 0.1406 | 0.1406 |
+| -9,999,000 | 0.100 | 0 | 0 |
+
+So a size of step that looks harmless is not. The error of the speed, from the model:
+
+| Distance from the origin | 1 block/s | 2 | 5 | 10 |
+|--:|--:|--:|--:|--:|
+| 1,000 | 1% | 1% | 0% | 0% |
+| 4,000 | 6% | -3% | -2% | 0% |
+| 8,000 | 6% | 6% | -2% | -2% |
+| 16,000 | -30% | 6% | -2% | -2% |
+| 30,000 | 41% | -30% | 13% | -2% |
+
+The faces of a cube are stored from X 0 on to the right. So the space region has room right beside them, at negative X. That
+place was calculated and not tried.
 
 ## What stops a ship in Cubism's near space
 
 - **Precision.** The physics engine keeps positions as 32-bit numbers (`Real = f32`, and `teleportObject` puts the plain
   world position in). The smallest step of such a number:
 
-  | Distance from the origin | Step |
-  |--:|--:|
-  | 6,000 | 0.0005 |
-  | 30,000 | 0.002 |
-  | 100,000 | 0.008 |
-  | 1,000,000 | 0.06 |
-  | **10,000,000, Cubism's space region** | **1** |
+  At Cubism's space region, 10,000,000 blocks out, it is a whole block. See "Rounding" above for what that does to the speed.
 
 Cubism's notes list ships in space as not checked. For normal sizes the region could stand much nearer, as six faces of a
 Huge cube need far less room. Players who logged out in it would then be in the wrong place, so the change needs a move of

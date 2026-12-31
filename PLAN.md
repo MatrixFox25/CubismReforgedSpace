@@ -44,12 +44,12 @@ What was seen, what had to change and what was not checked is in "Trial A" in
 - [x] Put one portal from Cubism's near space to another dimension. Look and fly through it, from both sides.
 - [x] Fly a ship over an edge, as Cubism's own test does.
 
-**Trial B: one ship through one large portal.**
-- [ ] A ship of 200 blocks with a pilot crosses a global portal of 1800 by 1800 blocks between two empty dimensions, without
-      a stop or a jump.
-- [ ] The same where two portals meet at a right angle, and where three meet.
-- [ ] A ship flies in Cubism's near space. Expect it to fail, see "Precision" in
-      [docs/ships-portals-lod.md](docs/ships-portals-lod.md). Try it again with the space region moved to X 40,000.
+**Trial B: one ship through one large portal. Done, 2026-12-31. Ships cross without a stop or a jump.** Two problems are left,
+both in Cubism's near space. See "Trial B" in [docs/ships-portals-lod.md](docs/ships-portals-lod.md).
+- [x] A ship of 225 blocks with a player on deck crosses a global portal of 1800 by 1800 blocks between two empty dimensions,
+      without a stop or a jump.
+- [x] The same where two portals meet at a right angle. **Not tried: where three meet.**
+- [x] A ship flies in Cubism's near space. It failed as expected. With the space region at X 40,000 it flies, but too fast.
 
 **Trial C: a cube Moon.** On a copy of Cubism, let the Moon be a cube, with as few changes as possible.
 - [ ] The game starts with Cubism and Ad Astra together.
@@ -282,9 +282,10 @@ Still open. Work can start without answers.
 | Risk | Response |
 |---|---|
 | **Cubism and Immersive Portals Revamped do not work together**: chunk sending, drawing, physics | Trial A found six clashes and a small change for each. More can show up with Sodium, shader packs and Distant Horizons |
-| **They need different versions of Sable** (2.0.7 and exactly 2.0.6) | Ask Revamped to allow 2.0.7. Trial A ran with a private build that does. Trial B has to show that straddling works with it |
-| **Ships cannot be simulated in Cubism's near space**, for lack of precision | Change 4 of Cubism. Trial B tests the idea |
-| A ship across an edge between two portals tears or sticks | Trial B. Else push ships away from the edges |
+| **They need different versions of Sable** (2.0.7 and exactly 2.0.6) | Ask Revamped to allow 2.0.7. Both trials ran with a private build that does, and straddling works in it |
+| **Ships cannot be simulated in Cubism's near space**, for lack of precision | Change 4 of Cubism, with the region close to the faces. Trial B showed that X 40,000 is still too far |
+| **The crew falls through the deck at a portal in near space** | Seen in trial B, cause not known. To be solved in milestone 6, with change 2 of Cubism |
+| A ship at a corner of three portals tears or sticks | Not tried. Two portals work. Else push ships away from the corners |
 | Revamped is changed often, and mostly by few people | Pin a version. Use its API package where it is enough |
 | Views through portals cost too much | Draw them only when near, and only with the picture and what is close |
 | Cubism is a work in progress without a public API | Pin the commit, keep all calls in the Cubism link |
@@ -306,7 +307,7 @@ The user agreed to changes in their Cubism repository. Each is its own pull requ
 | 1 | Work together with Immersive Portals Revamped: the six points of "Trial A" in [docs/ships-portals-lod.md](docs/ships-portals-lod.md) | Milestone 5. The one about ships: milestone 6 |
 | 2 | Let the "up", mouse look and movement of near space work in a dimension that is not a cube, and follow a ship | Milestones 5 and 6 |
 | 3 | Let an add-on supply the picture of the planet in near space | Milestone 4 |
-| 4 | Put the space region near enough for the physics of ships, and move players who logged out in it | Milestone 6 |
+| 4 | Put the space region close beside the faces, at negative X: about 1,700 blocks from the origin for a Tiny cube, 3,900 for a Huge one. Move players who logged out in it | Milestone 6 |
 | 5 | Do not kick a floating player in near space | Milestone 2 |
 | 6 | Any noise generator with cube settings is a cube. Now only two fixed settings ids are. The generator already reads and saves the settings for any id | Milestone 9 |
 | 7 | Local time for every cube with a sky. Now it goes by the name of the overworld's dimension type | Milestone 9 |

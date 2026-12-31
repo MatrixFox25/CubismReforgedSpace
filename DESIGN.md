@@ -68,8 +68,9 @@ Cubism's near space the same cube stands around the planet, and shows from insid
   view has a picture of the planet, the sky, and ships and players that are near.
 - **Cost:** a view through a portal draws a second world. Portals are drawn only when a player is within about 200 blocks.
   Beyond that the picture of the planet stands in, and it looks the same.
-- A ship can touch two or three portals at once, at an edge or a corner. Whether Revamped can do that has to be tested. If
-  not, the edges softly push a ship to one side.
+- A ship can touch two portals at once, at an edge. Trial B showed that this works. Three at once, at a corner, was not tried.
+- **They need a portal type of our own.** Revamped takes a portal for broken when its middle is more than 100 blocks below the
+  world. That is so under the down face of every planet, and beside a large one.
 
 The table has the exit for each size of Cubism:
 
@@ -106,8 +107,11 @@ space:
 - For a ship, this changes its pose only. Its blocks stay where they are stored, so the client has nothing to load. Cubism
   moves ships over the edges of a cube in the same way. All that hangs on it goes along: other ships, ropes and riders.
 
-**Where the regions are:** at most 30,000 blocks from the origin, 20,000 apart. The physics of ships counts in steps that get
-larger with the distance from the origin: 0.002 blocks at 30,000, but 0.06 at 1,000,000.
+**Where the regions are:** as near to the origin as they fit. The physics of ships rounds each small step, and more so far
+from the origin: at 30,000 blocks, a ship that is told to move at 2 blocks per second moves at 1.4. Trial B measured this.
+- The regions of planets are within 8,000 blocks. For cubes up to Small they can stand 5,000 blocks apart, in a grid of three
+  by three. Slow flight, landing and stations are there.
+- Open space can be farther out, as ships are fast there.
 
 Limits: players on the two sides of a border do not see each other. Blocks can be placed in the region of a planet, but not
 in open space.

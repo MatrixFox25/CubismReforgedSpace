@@ -4,8 +4,8 @@ CubismReforgedSpace is an add-on mod for the Cubism backport on **Minecraft 1.21
 leave the overworld cube planet, enter a space dimension without a loading screen, and later fly to the planets of the mod Ad
 Astra, which become cubes too.
 
-**Status: planning. There is no code yet. The user approved the trials in PLAN.md, as throwaway code that is not merged. Trial
-A is done. Do not write other code until the user asks for a milestone.**
+**Status: planning. There is no code yet. The user approved the trials in PLAN.md, as throwaway code that is not merged. Trials
+A and B are done. Do not write other code until the user asks for a milestone.**
 
 ## Read first
 
@@ -46,7 +46,8 @@ A is done. Do not write other code until the user asks for a milestone.**
   let Ad Astra supply them. Its code and its data files are MIT, and a copy needs the notice.
 - Immersive Portals Revamped, Create Aeronautics and Ad Astra are approved. **Copy no code of Revamped or of Sable**: their
   license is not MIT.
-- Keep everything that is near ships within 30,000 blocks of the origin. The physics of ships gets coarse farther out.
+- Keep every place where ships fly slowly within 8,000 blocks of the origin. Farther out, slow ships drift or stand still. See
+  "Rounding" in docs/ships-portals-lod.md.
 - Distant Horizons is optional. Name its classes only where its data is read, and only those of its `api` package.
 - Never load a chunk to make a picture of a planet.
 
