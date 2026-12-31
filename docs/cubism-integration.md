@@ -107,7 +107,7 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 
 ## What makes a level a cube
 
-Read this for milestone 7.
+Read this for milestone 8.
 
 - `SeamLayout.isSeam` says yes only for the noise settings `cubism:seam` and `cubism:seam_nether`. Nearly everything asks it,
   through `SeamLayout.of`.

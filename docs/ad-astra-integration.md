@@ -96,7 +96,7 @@ A gravity normalizer (a machine of Ad Astra) sets the gravity at single blocks. 
 - Above a face, Cubism moves a rocket into its space region before Y 600. There Y is the axis of the up face, so from the other
   faces a rocket may never get to Y 600.
 
-So rockets and the planet menu do not work on cubes until milestone 10. Until then the add-on should tell the player and not
+So rockets and the planet menu do not work on cubes until milestone 11. Until then the add-on should tell the player and not
 open the menu.
 
 ## Where both mods change the same code
