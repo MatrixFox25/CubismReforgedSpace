@@ -12,15 +12,17 @@ Astra, which become cubes too.
 2. [PLAN.md](PLAN.md): the milestones, their checks and the open decisions.
 3. [docs/cubism-integration.md](docs/cubism-integration.md): how Cubism works, what to call, and the known traps. Read all of
    "Traps" before you write code for travel, gravity or tests.
-4. [docs/ad-astra-integration.md](docs/ad-astra-integration.md): the same for Ad Astra. Needed from milestone 8 on.
-5. [docs/lod-and-portals.md](docs/lod-and-portals.md): Distant Horizons and Immersive Portals. Needed for milestones 4 and 5.
+4. [docs/ad-astra-integration.md](docs/ad-astra-integration.md): the same for Ad Astra. Needed for trial C and from milestone
+   9 on.
+5. [docs/ships-portals-lod.md](docs/ships-portals-lod.md): Create Aeronautics, Immersive Portals and Distant Horizons. Needed
+   for the trials and for milestones 4 to 7.
 
 ## The Cubism repository
 
 - It is `MatrixFox25/Cubism-1.21.1-Neoforge`. Use the branch **`neoforge-1.21.1`** at the commit that PLAN.md names. Its
   `main` branch is for Minecraft 26.3 and has other APIs.
-- Read it, but do not change it. Milestone 8 needs changes there, listed in PLAN.md. Make them only after the user says yes to
-  open decision 7, and in that repository, never as a mixin in this one.
+- The user agreed to the changes listed in PLAN.md. Make them only when the user asks for the milestone or trial that needs
+  them, in that repository, never as a mixin in this one. Anything else there: read it, but do not change it.
 - Its `DESIGN.md` describes the original mod. `PORTING.md` and its `docs` folder say what the backport really does.
 
 ## Rules
@@ -29,8 +31,9 @@ Astra, which become cubes too.
 - Ask the user about an open decision when its milestone comes up. If they do not decide, use the default and say so.
 - Check a Minecraft, NeoForge or Cubism method in the 1.21.1 sources before you use it. Do not rely on memory: names and
   behavior differ a lot between versions.
-- Only the Cubism link may name `dev.cubism` classes, and only the Ad Astra link may name `earth.terrarium.adastra` classes. Use
-  Ad Astra's `api` package where it is enough. Geometry may name no game classes at all.
+- Only the Cubism link may name `dev.cubism` classes, and only the Ad Astra link may name `earth.terrarium.adastra` classes,
+  and only the Ship link may name classes of Sable and Create. Use Ad Astra's `api` package where it is enough. Geometry may
+  name no game classes at all.
 - Use a NeoForge event where there is one. Use a mixin only where there is none, and say why in a comment. Never mix into
   Cubism's classes.
 - Keep client classes out of anything a dedicated server loads.
@@ -40,8 +43,9 @@ Astra, which become cubes too.
 - Do not copy code from Cubism without asking. It is under the MIT license, so a copy needs its copyright notice.
 - **Never copy textures, models, sounds or other assets of Ad Astra.** They are All Rights Reserved. Refer to them by id, and
   let Ad Astra supply them. Its code and its data files are MIT, and a copy needs the notice.
-- Do not add Immersive Portals, in any version, unless the user says yes at the end of milestone 5. DESIGN.md says why. The code
-  of Immersive Portals Revamped may not be copied: its license is not MIT.
+- Immersive Portals Revamped, Create Aeronautics and Ad Astra are approved. **Copy no code of Revamped or of Sable**: their
+  license is not MIT.
+- Keep everything that is near ships within 30,000 blocks of the origin. The physics of ships gets coarse farther out.
 - Distant Horizons is optional. Name its classes only where its data is read, and only those of its `api` package.
 - Never load a chunk to make a picture of a planet.
 
@@ -50,6 +54,7 @@ Astra, which become cubes too.
 - Do not say that something works unless you ran it. In each summary, list what was tested and what was not.
 - Code that compiles is not a test. A mixin can apply and still do the wrong thing.
 - Never test a new planet in a world that someone wants to keep. Flat chunks and a cube can mix there for good.
+- Test each crossing with a ship and riders, not only with a player alone.
 - Test over the side and down faces too, not only over the up face. Most mistakes with directions do not show on the up face.
 - For anything visible, take screenshots and look at them.
 - Before you call a milestone done, start a client **and** a dedicated server.

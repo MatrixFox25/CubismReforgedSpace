@@ -1,351 +1,313 @@
 # Design
 
-What the add-on does. The facts behind it, with sources, are in [docs/cubism-integration.md](docs/cubism-integration.md),
-[docs/ad-astra-integration.md](docs/ad-astra-integration.md) and [docs/lod-and-portals.md](docs/lod-and-portals.md).
+What the add-on does. The facts behind it, with sources, are in:
 
-## The idea
+- [docs/cubism-integration.md](docs/cubism-integration.md)
+- [docs/ships-portals-lod.md](docs/ships-portals-lod.md): Create Aeronautics, Immersive Portals and Distant Horizons
+- [docs/ad-astra-integration.md](docs/ad-astra-integration.md)
 
-Cubism already has a "space": above the build height a player floats, sees the planet, and loses gravity with distance. But
-that space is **part of the overworld dimension**. It is a reserved region of empty chunks, far out on the X axis.
+## The goal
 
-This add-on leaves that region as it is and starts where it ends:
+**Fly a ship of Create Aeronautics from the ground of one planet to the ground of another, without a break.** The planets
+move, they are in sight from far away, and a planet that nobody is on is not loaded.
 
-| Zone | Dimension | Owner |
+## The answer in short
+
+Four parts, each doing the one thing it is good at:
+
+| Need | Part |
+|---|---|
+| See a planet from anywhere, cheaply | A **picture** of it (LoD), made of its ground. It needs no chunks |
+| Planets move, and stations and ships stay with them | **Regions**: beside a planet, the planet stands still and the sky moves |
+| A ship crosses into another dimension without a break | **Portals** of Immersive Portals Revamped, standing still around each planet |
+| Trips that do not take an hour | **Cruise**: in open space, the map is ten times smaller |
+
+A trip from home to Mars:
+
+| Step | Where | What happens |
 |---|---|---|
-| Ground and sky | `minecraft:overworld` | Cubism |
-| Near space, where gravity fades out | `minecraft:overworld`, Cubism's space region | Cubism |
-| **Open space** | **`cubismspace:space`** | **This add-on** |
+| 1 | Overworld, on the ground | A normal Cubism world |
+| 2 | Overworld, Cubism's near space | Pull and air fade. The ground is now only a picture |
+| 3 | **Portal** | The ship flies through, a part at a time. Both sides look the same |
+| 4 | Space, region of home | Home stands still, and the sky moves. Stations are here. The overworld unloads |
+| 5 | Space, open space | Planets move. Ten times faster |
+| 6 | Space, region of Mars | Mars stands still |
+| 7 | **Portal** | Mars loads only now |
+| 8 | Mars | Landing |
 
-Flow: fly up → Cubism's gravity fades to nothing → the player moves to the space dimension → fly back toward the planet →
-the player is in Cubism's near space again, and its gravity takes over.
+Only steps 3 and 7 change the dimension. Steps 5 and 6 are jumps inside one dimension, which need no portal.
 
-### Why a new dimension and not Cubism's own space region
+## Why portals after all
 
-- The request is to leave the overworld dimension.
-- Cubism's region can hold blocks only from Y -64 to 319, as it shares the overworld's build height. Most of its space is
-  outside of that, so nothing can be built or generated there.
-- Cubism switches off structures and features in that region on purpose. Using it would mean changing Cubism.
-- **The overworld can unload** once nobody is in it. In Cubism's own space the player is still in the overworld.
+An earlier plan did without portals. That works for a player alone, but not for a ship:
 
-## The two stages
+- A client keeps **one** dimension. On a change it throws away everything, the ship too. Then the blocks of the ship have to
+  be sent and built again while the pilot stands on nothing. A held picture can hide a few frames, but not this.
+- Immersive Portals keeps both dimensions on the client, so nothing is thrown away. Revamped already carries ships: the front
+  half is on the other side while the back half is still here, at the same speed, with riders in their seats.
+- Players and ships on the other side of the border can be seen.
 
-**Stage 1, space around the home planet.** One space dimension, empty but for the planet, which moves around the sun. Leaving
-and coming back by flying, with no portal, item or rocket. Weightless movement. A crossing without a loading screen. Works
-without Ad Astra.
+Writing this again would mean writing Immersive Portals again. So **Immersive Portals Revamped becomes a required mod**.
 
-**Stage 2, the planets of Ad Astra.** The Moon, Mars, Venus, Mercury and Glacio become cubes that a player can walk around,
-with the terrain, blocks, mobs and structures of Ad Astra. All of them stand in the same space dimension, and a player flies
-from one to the other. Ad Astra is then required.
+Portals are used for the crossing only. They do not show planets from far away, and they do not move:
 
-Not in either: asteroids, ships of Create Aeronautics, new blocks or items. See "Later" in [PLAN.md](PLAN.md).
+- From far away, a portal would load the planet, and the server looks at portals only up to 256 blocks away.
+- A moving portal leaves behind everything that is beside it.
 
-## Leaving the overworld
+## The portals
 
-The server checks each player once per tick. A player leaves when all of these are true:
+Each planet has a **cube of six flat portals** around it, in the middle of its region. They show from outside only. Inside
+Cubism's near space the same cube stands around the planet, and shows from inside only.
 
-1. The overworld is a Cubism cube, and the player is in Cubism's space region.
-2. The player is past the **exit distance** or the **exit altitude**, whichever comes first.
-3. The player is alive, is not a passenger, and did not change dimension in the last few seconds.
-4. The player has no Steadfast lock. Cubism gives such a player a fall without end on purpose.
+- **All six do the same plain shift**, without a turn. They lead to Cubism's space region, which holds the whole planet with
+  one set of axes. So the views of two portals fit together at their shared edge.
+- They do not lead to the six faces. That would need a turn for each, and a ship at an edge would be pulled apart.
+- **Distance:** each stands where Cubism's pull ends over the middle of a face, 624 blocks up for the smallest planet and
+  1332 for a Huge one, but never more than 2200 (a setting). The pull is zero on both sides.
+- **What is seen through them:** the ground is at least 580 blocks away there, more than the largest render distance. So the
+  view has a picture of the planet, the sky, and ships and players that are near.
+- **Cost:** a view through a portal draws a second world. Portals are drawn only when a player is within about 200 blocks.
+  Beyond that the picture of the planet stands in, and it looks the same.
+- A ship can touch two or three portals at once, at an edge or a corner. Whether Revamped can do that has to be tested. If
+  not, the edges softly push a ship to one side.
 
-**Exit distance** is where Cubism's gravity reaches zero: Cubism's exosphere radius plus its 120-block fade, measured from
-the center of the cube. Gravity is already zero there, so it does not change between the two dimensions.
+The table has the exit for each size of Cubism:
 
-**Exit altitude** is a cap of 2200 blocks above the surface (a setting), measured straight up from the nearest face. Without
-it, the largest cubes would need a flight of thousands of blocks or more. Where the cap applies, the player still has full
-gravity on leaving and has none on arrival.
+| Cube size | Half size of planet | Portal, from the center | Altitude over a face |
+|---|--:|--:|--:|
+| Pocket Edition | 56 | 680 | 624 |
+| Dwarf Planet | 96 | 749 | 653 |
+| Tiny | 192 | 915 | 723 |
+| Small | 256 | 1026 | 770 |
+| Medium | 384 | 1248 | 864 |
+| Large | 640 | 1691 | 1051 |
+| Huge | 1024 | 2356 | 1332 |
+| Giant | 2048 | 4130 | 2082 |
+| Colossal | 4096 | 6296 | 2200, by the setting |
+| Absurd, Basically Infinite | 32768 and more | | No space travel with ships, see "Limits" |
 
-| Cube size | Half size of planet | Exit distance from center | Altitude over the middle of a face | Rule that applies |
-|---|--:|--:|--:|---|
-| Pocket Edition | 56 | 680 | 624 | distance |
-| Dwarf Planet | 96 | 749 | 653 | distance |
-| Tiny | 192 | 915 | 723 | distance |
-| Small | 256 | 1026 | 770 | distance |
-| Medium | 384 | 1248 | 864 | distance |
-| Large | 640 | 1691 | 1051 | distance |
-| Huge | 1024 | 2356 | 1332 | distance |
-| Giant | 2048 | 4130 | 2082 | distance |
-| Colossal | 4096 | 7677 | 2200 (3581 without the cap) | altitude |
-| Absurd | 32768 | 57338 | 2200 (24570 without the cap) | altitude |
-| Basically Infinite | 500000 | 866608 | 2200 (366608 without the cap) | altitude |
+The code must ask Cubism for the radius and not copy these numbers.
 
-These numbers come from Cubism's formulas at the pinned commit. The code must ask Cubism for the radius and not copy them.
+## Regions: how planets move
 
-## The space dimension is made of regions
-
-Planets move in space. **No dimension and no chunk ever moves.** The space dimension has one region for each planet, far apart in
-storage, and one for the open space between them:
+**No dimension, no chunk and no portal ever moves.** The space dimension has one region for each planet, and one for open
+space:
 
 | Region | What stands still in it | What moves in it |
 |---|---|---|
-| Region of a planet | The planet, in the middle | The sun, the stars and all other planets |
+| Region of a planet | The planet, its portals and its stations | The sun, the stars and all other planets |
 | Open space | The sun, in the middle | All planets |
 
-- The position of a planet is a **formula of the game time**. The server and each client calculate it by themselves, so
-  nothing is sent or saved. The game time does not jump when players sleep.
-- A picture of a planet can be drawn anywhere, so to move a planet is to draw it at another place.
-- A player who comes within the exit distance plus 1000 blocks of a planet moves from open space into its region. At 1200 blocks
-  they move back. Everything keeps its place on screen. This is a jump inside one dimension, so there is no loading screen.
-- The speed changes with it: in open space, a player who leaves a planet keeps the speed of that planet.
+- The place of a planet is a **formula of the game time**. The server and each client calculate it by themselves, so nothing
+  is sent or saved. The game time does not jump when players sleep.
+- To move a planet is to draw its picture at another place.
+- A ship or a player that comes within 1000 blocks of the portals moves from open space into the region of the planet. At
+  1200 blocks they move out. Everything keeps its place on screen.
+- For a ship, this changes its pose only. Its blocks stay where they are stored, so the client has nothing to load. Cubism
+  moves ships over the edges of a cube in the same way. All that hangs on it goes along: other ships, ropes and riders.
 
-Why regions, and not planets that move through one shared space:
+**Where the regions are:** at most 30,000 blocks from the origin, 20,000 apart. The physics of ships counts in steps that get
+larger with the distance from the origin: 0.002 blocks at 30,000, but 0.06 at 1,000,000.
 
-- A floating player near a moving planet would be left behind, or hit by it.
-- **A space station near a planet goes along with it.** Blocks cannot move, so in one shared space each planet would fly away from
-  its stations.
-- This holds for moving portals too, see below.
+Limits: players on the two sides of a border do not see each other. Blocks can be placed in the region of a planet, but not
+in open space.
 
-Limits: players on the two sides of a border do not see each other, and neither do blocks. The border is over 1000 blocks
-from the place of arrival, so it takes intent to notice. In open space no blocks can be placed at first (open decision 11).
+## Cruise: how trips stay short
 
-## Where the player arrives
+In open space the map is **ten times smaller**: a ship that flies 1 block passes 10 blocks of space.
 
-In the region of the planet, at **the same place relative to the planet, at true size**. Nothing is scaled. The change is one
-addition to the position, so distance, speed and the look of the planet stay the same, for every cube size.
+- A ship keeps its normal speed, so its physics and the loading of chunks see nothing special.
+- Ships that fly side by side see each other at true size.
+- Planets come closer ten times faster. At the border of a region this feels like a change of speed, and nothing jumps.
 
-- **Look:** the same yaw and pitch. Cubism's space region and the space dimension use the same axes.
-- **Speed:** kept as it is.
-- **The view has to roll.** In Cubism's near space, "up" points away from the planet. In the space dimension "up" is always
-  +Y. Over the up face the two agree. Over a side face they differ by a quarter turn, and over the down face by half a turn.
-  The camera starts with the roll it had and eases upright over about two seconds. The player looks at the same point all
-  the time. This is only for the eyes: movement is upright at once.
+A ship at 20 blocks per second needs about 2 minutes to the Moon, 3 to Mars when it is near, 6 when it is on the far side of
+the sun, and 5 or more to Glacio. All of that is to be tuned by flying.
 
 ## A planet from far away
 
-This is the core of both wishes: a planet that is always in sight, and that is not loaded.
-
-**While nobody is on a planet, it has no chunks.** What players see is a level-of-detail picture (LoD): the ground as columns, with
-one height and one color each. It is a mesh of its own, so it needs no chunks, no entities and no ticking.
+**While nobody is on a planet, it has no chunks.** What players see is a picture: the ground as columns, with one height and
+one color each. It is a mesh of its own, without chunks, entities or ticking.
 
 | Distance to the ground | Width of a column |
 |---|--:|
 | 600 blocks | 2 blocks |
 | 1200 | 4 |
 | 5000 | 16 |
-| Far away | One cube with six small pictures, then a bright dot |
+| Far away | One cube with six small images, then a bright dot |
 
-The rule is distance divided by 300, rounded to a power of two, so a column is never much wider than 2 or 3 pixels. Each face is
-cut into tiles, and each tile picks its own detail. Faces that point away are not drawn. The planet has its own projection,
-as the camera of the game does not see that far.
+The rule is distance divided by 300, rounded to a power of two, so a column is never much wider than 2 or 3 pixels. Each face
+is cut into tiles, and each tile picks its own detail. Faces that point away are not drawn. The picture has its own
+projection, as the camera of the game does not see that far.
 
-**Where the picture comes from**, best source first:
+**Where it comes from**, best source first:
 
 1. **Distant Horizons, if the server has it.** It already keeps LoDs of all ground that was seen, with buildings. The add-on
    reads them through its API.
-2. **Chunks that the game saves anyway.** When a chunk unloads, the add-on notes the top of its columns. So buildings show without
-   Distant Horizons too, but only where someone has been.
+2. **Chunks that the game saves anyway.** When a chunk unloads, the add-on notes the top of its columns.
 3. **The map that Cubism makes** from the generator. It covers the whole planet from the start, at 64 columns across a face.
 
 Making a tile never loads a chunk. Tiles are kept with the world and sent to a client when it needs them, a few at a time.
 
-**Why not let Distant Horizons draw the planet itself?** It draws the dimension that the player is in. When a player leaves, the
-client throws the old dimension away, and Distant Horizons has nothing left to draw it from. It also knows no place in
-space, so it could not draw a planet that moves. As a source of data it fits well. It stays optional.
+**One picture on both sides.** Cubism's near space must show this same picture past the end of the air, and not its own
+coarse one. Else the planet would change its look in the middle of a portal. The other planets must show there too.
 
-Limit: clouds, water that moves, mobs and other players do not show on a planet from space.
+Distant Horizons does not draw the planet itself: it draws a dimension that the client has, and knows no place in space.
 
-## Making it seamless
+Limits: clouds, mobs and other players do not show on a planet from space.
 
-The goal is the effect of Immersive Portals: the player flies on and does not notice the change.
+## Loading and unloading
 
-**At the exit, the ground is at least 580 blocks away**, on every side of a cube of any size. That is more than 32 chunks, the
-largest render distance of the game. So just before the change, a player sees no real ground any more, only LoD: that of Cubism,
-or of Distant Horizons. After the change they see LoD too, in the same place. The change is from picture to picture, and
-no chunk has to be ready on either side.
+| Player is | Overworld | Space | Mars |
+|---|---|---|---|
+| On the ground at home | Loaded | No | No |
+| Within about 250 blocks of the portals of home | Empty chunks only | Empty chunks only | No |
+| In the region of home, past that | **No** | Around the player | No |
+| Inside the portals of Mars | No | No | Loads from about 500 blocks up |
 
-What is left is to hide the moment of the change:
+Once the last player has left, the game stops ticking entities in a dimension after 15 seconds and unloads its chunks. Two
+things stay in the overworld:
 
-1. When a player comes near the limit, the client gets the tiles of the planet, and the server loads the few empty chunks at the
-   place of arrival.
-2. At the change, the client shows the last frame it drew in place of a loading screen.
-3. It drops that frame as soon as the new sky is drawn with the right look and position.
-4. Speed, look and held keys go on.
+- **Spawn chunks.** Vanilla always keeps them. The game rule `spawnChunkRadius` set to 0 lets them go too. The add-on does
+  not change this rule, as farms at spawn may depend on it. The README will tell how.
+- **Force-loaded chunks**, from `/forceload` or a chunk loader.
 
-The aim is a hold of a few frames, too short to notice. A fade to black is the fallback, as a setting.
+A dimension itself is never removed, but without chunks it costs next to nothing.
 
-Two things must match on both sides, or the change shows:
+## Flying a ship in space
 
-- **Detail.** Without Distant Horizons, Cubism draws a coarser planet than the add-on. The add-on then starts with the coarse one
-  and gets finer over about a second.
-- **Everything else in the sky.** The other planets must be drawn in Cubism's near space too, at the same place.
+Three things stop a ship today. They matter as much as the crossing.
 
-The roll over the side and down faces is what is most likely to spoil the effect. If easing it is not good enough, the space
-dimension needs a free "up". See milestone 5 in [PLAN.md](PLAN.md).
+**Air.** Propellers push by the pressure of the air. In the overworld that ends at Y 320, so **no propeller ship can get to
+the portals**, or move in space. Sable reads the pressure of each dimension from data, so the add-on can change it without
+code:
 
-## Portals as the second way
+- Near a planet with air, it gets thin slowly and ends at a small rest at the portals.
+- In space, and on planets without air, that rest stays: about a quarter of the push at the ground. See open decision 13.
+- This is only for ships. It is not air to breathe.
 
-The user's first idea was to make each side of a planet an immersive portal that shows only from outside, and to move the
-portals. The mod for that is **Immersive Portals Revamped**. The idea is sound: its portals show from one side only, they can
-move, and it draws the LoDs of Distant Horizons through them.
+**Pull.** Zero in space. The drag of Sable stays, so a ship without power comes to rest and does not drift away for good.
 
-The plan is still to try **without it first**:
+**Precision.** Cubism keeps its near space at X -10,000,000. The physics of ships counts in steps of a **whole block** there.
+A ship would jerk or stand still. This needs a change in Cubism.
 
-- **It would show the same picture.** At the exit there is only LoD to see through the portal.
-- **It does not replace the LoD.** The server loads the other side of a normal portal only within 128 blocks. From far away a
-  planet needs its own picture in any case.
-- **It does not solve moving.** Portals move, but players and blocks beside them do not. The regions above are needed with
-  portals too, and with them the portals can stand still.
-- **It breaks Cubism as both are now.** It takes over which chunks are sent to a player, everywhere, and sends plain squares. Cubism
-  sends the chunks across the edges of the cube at that same place. With both, the ground across an edge would most likely be
-  missing, also far from any portal. Both also change the drawing of the level in many places.
+**Crew.** Without a pull, a player on deck floats. Seats hold them. A deck that pulls is open decision 14.
 
-What only portals can do: see mobs and players on the other side, and **fly a ship of Create Aeronautics through** without a break.
-If ships become a goal, portals are the better way.
+## What is "up"
 
-So this is a fork with a test. Milestone 5 says when to take it. To keep it open, Travel asks one small part of the code to carry a
-player over, and nothing else knows how that is done. Facts are in [docs/lod-and-portals.md](docs/lod-and-portals.md).
+In Cubism's near space, "up" points away from the planet. If space had a fixed "up", the view would roll by a quarter turn or
+more behind a portal, and a ship that left over a side face would seem to lie on its side for the rest of the trip. So:
 
-## Letting the overworld unload
+- **In the region of a planet**, "up" points away from the planet, just as in Cubism's near space. Nothing turns at a portal.
+- **In open space**, "up" stays what it was, and turns with the ship for those on board.
+- On coming near the next planet, it eases over to that planet.
 
-Once the last player has left, the game stops ticking entities in the overworld after 15 seconds and unloads its chunks. Two
-things stay:
-
-- **Spawn chunks.** Vanilla keeps them loaded in the overworld always. The game rule `spawnChunkRadius` set to 0 lets them go
-  too. The add-on does not change this rule by itself, as farms at spawn may depend on it. The README will tell how.
-- **Force-loaded chunks**, from `/forceload` or a chunk loader. They stay, as their owner wants.
-
-The dimension itself is never removed: its clock goes on, but without chunks it costs next to nothing. Planets have no spawn
-chunks, so they unload by themselves.
-
-## Coming back
-
-A player who is 60 blocks nearer to the planet than the exit goes back to it, to the same place relative to its center:
-
-- **Normal sizes:** 60 blocks past the exosphere, where about half of the gravity is back.
-- **Where the altitude cap applies:** 60 blocks below the exit altitude.
-
-The 60 blocks and the cooldown stop a player from bouncing between the dimensions.
-
-Only then does the planet load. The ground is over 500 blocks below, so it has time to load while the player falls, and the LoD
-of Cubism or of Distant Horizons shows until then.
-
-From there Cubism pulls the player down. This is a real fall from hundreds of blocks and kills a player who has no elytra or
-other way to land, as falling from Cubism's space does today.
-
-Dying in space uses the normal respawn point. Beds and respawn anchors do not work in space.
+Cubism already has a camera, mouse look and movement for this, but only inside a cube dimension. It has to be opened up for
+the space dimension.
 
 ## The space dimension
 
 | Property | Value | Why |
 |---|---|---|
 | Id | `cubismspace:space` | Never in the `cubism` namespace: Cubism treats some names there as cubes |
-| Build height | Y -512 to 511, with the middle of the planet at Y 0 | Room for stations beside a planet. Right above and below one, the exit is higher than this, so players can fly there but not build |
-| Generator | Vanilla noise generator that makes only air | Asteroids can be added later as data. The flat generator reports a bottom of Y 0, which breaks height rules |
+| Build height | Y -512 to 511, with the middle of each planet at Y 0 | Room for stations beside a planet. Blocks cannot be placed far above or below it. Ships can fly there, and be built on the ground first |
+| Generator | Vanilla noise generator that makes only air | The flat generator reports a bottom of Y 0, which breaks height rules |
 | Biome | One of its own, with no mob spawns, no rain, no music at first | Nothing should spawn in the void |
 | Light | Sky light on, no ceiling | Blocks lit by the sun |
 | Time | Shared with the overworld | The day of a planet, and the places of all planets, go by it |
-| World border | Its own, and not a copy of the overworld's | The regions are far apart in storage |
-
-It is defined as data in the mod, so existing Cubism worlds should get it too. In a world without a cube overworld the
-dimension exists, but no player gets there by flying.
+| World border | Its own, and not a copy of the overworld's | The regions are spread out |
 
 A column of 1024 blocks is 2.7 times as tall as the overworld's. If empty chunks cost too much (measured in milestone 1),
 lower it to Y -256 to 255.
 
-## Movement in space
+Rules in it:
 
-- No gravity for players, mobs, items, arrows and falling blocks.
-- Moving works as in normal air. Jump pushes toward +Y and sneak toward -Y. Cubism does the same past its exosphere, but
-  there "up" is away from the planet.
-- Movement slows down on its own, as in normal air. True drifting without drag is not in the first version, as it is hard
-  to control without thrusters.
-- "Up" is always +Y. The camera does not roll, except for the short turn on arrival.
-- There is no void damage under the world.
-- Elytra gliding stops on arrival and does not start in space.
+- No gravity for players, mobs, items, arrows and falling blocks. No void damage. No elytra gliding.
+- Jump and sneak push a player up and down. Movement slows down on its own, as in normal air.
+- For living things, gravity uses the vanilla attribute, with a modifier that is not saved. That also keeps vanilla servers
+  from kicking a floating player. Other entities need one small mixin.
+- Do not use the "no gravity" flag of entities: it is saved with the entity and would stay after it leaves.
+- Beds and respawn anchors do not work. Dying uses the normal respawn point.
 
-For living things this uses the vanilla gravity attribute, with a modifier that is not saved. That also keeps vanilla
-servers from kicking a floating player. Other entities have no such attribute and need one small mixin.
-
-Do not use the "no gravity" flag of entities: it is saved with the entity and would stay after it leaves.
+Coming back without a ship or an elytra is a real fall from hundreds of blocks and kills.
 
 ## The sky
 
 - Black, with stars, in every direction. No horizon, clouds, fog or weather.
-- The planets, as described above, with a day and a night side.
+- The planets, with a day and a night side.
 - The sun. **Near a planet** it stands where Cubism's clock puts it, so that day and night agree with the ground. **In open
-  space** it stands in the middle. Between 1 and 1000 blocks past the exit it slides from one to the other. It has to, as a day is
-  20 minutes and a trip around the sun is hours, and planets do not spin. A spinning planet would turn the whole view when a
-  player arrives.
+  space** it stands in the middle. Between the portals and the border of the region it slides from one to the other. It has
+  to, as a day is 20 minutes and a trip around the sun is hours, and planets do not spin. A spinning planet would turn the
+  whole view at a portal.
+- Until the first map is ready (it can take a minute or more in a new world), a planet is a plain cube.
 
-The add-on draws all of this with **its own renderer**. Cubism's renderer works only inside a cube level, and its parts are not
-public.
-
-Until the first map is ready (it can take a minute or more in a new world), a plain cube is shown.
-
-## Stage 2: the planets
+## The planets of Ad Astra
 
 ### Each planet is a Cubism cube
 
 Ad Astra makes its planets with the vanilla noise generator, the same height range and the same sea level as the overworld.
 That is just what Cubism folds into a cube. So the add-on does not remake the planets. It gives Ad Astra's own dimensions a
-cube shape, and Ad Astra still supplies what is on them. A player can walk over their edges as on the home planet, and each
-has its own near space and gravity.
+cube shape, and Ad Astra still supplies what is on them.
 
-Cubism now makes a cube only of the overworld and the Nether. **It needs a change to allow more.** The list is in
-[PLAN.md](PLAN.md).
+Cubism now makes a cube only of the overworld and the Nether. It needs a change to allow more, which the user has agreed to.
+The list is in [PLAN.md](PLAN.md).
 
 ### Where they are
 
-Each planet has a region of its own, and leaving, arriving and returning work as for the home planet. In open space they go
-around the sun in circles. The Moon goes around the home planet.
+Distances are in true blocks. In open space they are ten times smaller.
 
-| Planet | Size | Exit altitude over a face | Distance from the sun | One trip around | Speed, blocks per second |
-|---|--:|--:|--:|--:|--:|
-| Mercury | 24 chunks, 384 blocks | 723 | 6,000 | 1 hour | 10.5 |
-| Venus | 48 chunks, 768 blocks | 864 | 12,000 | 2 hours | 10.5 |
-| Home | as chosen for the world | see above | 22,000 | 4 hours | 9.6 |
-| Moon | 16 chunks, 256 blocks | 676 | 5,000 from home | 1 hour | 8.7, around home |
-| Mars | 32 chunks, 512 blocks | 770 | 32,000 | 7 hours | 8.0 |
-| Glacio | 48 chunks, 768 blocks | 864 | 60,000 | 14 hours | 7.5 |
+| Planet | Size | Portals over a face | Distance from the sun | One trip around |
+|---|--:|--:|--:|--:|
+| Mercury | 24 chunks, 384 blocks | 723 | 6,000 | 1 hour |
+| Venus | 48 chunks, 768 blocks | 864 | 12,000 | 2 hours |
+| Home | as chosen for the world | see above | 22,000 | 4 hours |
+| Moon | 16 chunks, 256 blocks | 676 | 5,000 from home | 1 hour, around home |
+| Mars | 32 chunks, 512 blocks | 770 | 32,000 | 7 hours |
+| Glacio | 48 chunks, 768 blocks | 864 | 60,000 | 14 hours |
 
-These are first guesses, to be tuned by playing. They fit a home planet of size Tiny. A larger one needs more room, so the
-distances grow with it: **two regions must never touch**, and the add-on checks this when a world starts. The two largest home
-sizes, Absurd and Basically Infinite, get no other planets.
-
-Distances and times can change at any time later. A size is fixed once a world has the planet.
-
-### Getting there
-
-Floating is slow, so holding sprint goes faster: up to 40 blocks per second in the region of a planet, and up to 100 in open
-space. The Moon is then about a minute and a half away. Mars is about two and a half minutes away when it is near, and ten when it
-is on the far side of the sun. The top speed depends on how fast empty chunks load, which has to be measured.
+They move at 7 to 11 blocks per second. These are first guesses for a home planet of size Tiny. A larger one needs more room,
+so the distances grow with it: **two regions must never touch**, and the add-on checks this when a world starts. Distances
+and times can change at any time later. A size is fixed once a world has the planet.
 
 ### Rules of Ad Astra
 
-- **Gravity** of each planet stays, but the add-on applies it. Ad Astra always pulls along Y, which is wrong near an edge and in
-  near space of a cube.
-- **Air, heat and cold** on the planets stay as in Ad Astra.
-- **Space** gets the rules of Ad Astra's own orbits: no air, and very cold. Anyone can fly there, but staying needs a space
-  suit. See open decision 6 in [PLAN.md](PLAN.md).
-- **Sky:** airless planets get a black sky by day, the others the sky colors of Ad Astra. Pictures of planets in Ad Astra's sky
+- **Gravity** of each planet stays, but the add-on applies it, to entities and to ships. Ad Astra always pulls along Y, which
+  is wrong near an edge and in near space.
+- **Air to breathe, heat and cold** on the planets stay as in Ad Astra.
+- **Space** gets the rules of Ad Astra's own orbits: no air, and very cold. Staying outside needs a space suit. See open
+  decision 6.
+- **Sky:** airless planets get a black sky by day, the others the colors of Ad Astra. Pictures of planets in Ad Astra's sky
   are left out where the real cube can be seen.
-- **Orbits** of Ad Astra are not used, as the space dimension takes their place. They are not removed, so space stations in
-  them stay reachable by rocket.
-- **Rockets** come last. Ad Astra's rockets leave at Y 600 and land at the same X and Z on the target, and neither fits a cube.
-  The aim is that a rocket flies into the space dimension like a player does.
+- **Orbits** of Ad Astra are not used, as space takes their place. They are not removed, so stations in them stay.
+- **Rockets** come last. They leave at Y 600 and land at the same X and Z on the target, and neither fits a cube.
 
 ### Only new worlds
 
 If a world already has an Ad Astra planet, its old flat chunks would stay in the middle of the new cube. The add-on must see
 this and keep that planet flat, with a message in the log.
 
+## Limits
+
+- Worlds of size Absurd or Basically Infinite get no other planets and no portals: their numbers are too large for the
+  physics of ships.
+- A ship that is tied to the ground by a rope or a bearing does not cross.
+- Trains stay on their planet.
+
 ## Settings
 
-Server: turn the add-on's transition on or off, exit altitude cap, cooldown, top speed in space, planets move or stand still.
-Client: held frame or fade, roll on arrival on or off, detail of planets. Nothing else until someone needs it.
+Server: space travel on or off, height of the portals, cruise factor, planets move or stand still, push of propellers in
+space. Client: distance at which portals are drawn, detail of planets. Nothing else until someone needs it.
 
 ## How the code is split
 
 | Part | Job | May use |
 |---|---|---|
-| Geometry | Regions, orbits, and exit, arrival and return positions | Plain math only, so unit tests need no game |
-| Planet pictures | Make, keep and send the LoD tiles | Cubism link, Minecraft, the API of Distant Horizons |
-| Cubism link | Every call into Cubism | Cubism, Minecraft |
-| Ad Astra link | Every call into Ad Astra (stage 2) | Ad Astra, Minecraft |
-| Travel | When a player changes region or dimension | Geometry, Cubism link |
-| Carrier | Carries a player over. The one part that portals would replace | Minecraft |
+| Geometry | Regions, orbits, cruise, places of portals | Plain math only, so unit tests need no game |
+| Planet pictures | Make, keep and send the tiles | Cubism link, the API of Distant Horizons |
+| Portals | Put the portals up and keep them right | Geometry, the API of Immersive Portals |
+| Region travel | Move players and ships between regions | Geometry, Ship link |
 | Weightlessness | Gravity and movement in space | Minecraft |
-| Sky (client only) | Stars, sun, planets, held frame, roll on arrival | Geometry, Planet pictures, Cubism link |
+| Sky (client only) | Stars, sun, planets | Geometry, Planet pictures |
+| Cubism link, Ship link, Ad Astra link | Every call into Cubism, Sable and Ad Astra | That mod |
 
-Only the two links name classes of the other mods. Cubism has no public API and is still changing, so a new version of it
-should break one place only. Geometry takes a list of planets from the start, also while it holds only the home planet.
+Only the links name classes of the other mods. Fixes that make Cubism and Immersive Portals work together belong in Cubism,
+as they matter without this add-on too.

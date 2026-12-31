@@ -2,8 +2,8 @@
 
 Facts about Cubism and Minecraft that the design depends on. Read this before you touch the Cubism link or the travel code.
 
-- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `3da887e` (2026-12-31).
-  Paths below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
+- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `3da887e` (2026-12-31). Paths
+  below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
 - **Minecraft:** the sources of 1.21.1 with NeoForge 21.1.268, as the Gradle task `createMinecraftArtifacts` makes them.
 
 Everything here was **read in the code, not seen in a running game**, unless it says so. When the pinned commit changes,
@@ -17,7 +17,7 @@ What was run: `./gradlew build` of Cubism at that commit passes, with its 9 unit
 |---|---|
 | `main` | The original mod for Minecraft **26.3**. Not usable here |
 | `neoforge-1.21.1` | The backport, a test build in progress. **This is the base** |
-| `claude/affectionate-cannon-43fehg` | Create, Sable and Aeronautics support, not merged |
+| `claude/affectionate-cannon-43fehg` | Create, Sable and Aeronautics support, not merged. **Needed from milestone 6 on.** See [ships-portals-lod.md](ships-portals-lod.md) |
 | `claude/lucid-archimedes-f7syjx` | Xaero's maps, Sound Physics and voice chat, one commit ahead, not merged |
 
 ## Cubism's space region
@@ -33,8 +33,8 @@ What was run: `./gradlew build` of Cubism at that commit passes, with its 9 unit
 | The client moves its own player into and out of it, and the server follows | `mixin/tracking/ServerGamePacketListenerImplMixin.java` |
 | The Nether has no space region, and the End is vanilla | `SeamLayout.hasSpace` |
 
-**Gravity there.** Exosphere radius = `sqrt(3) * (planet half size + 255.5) + 20`, measured from the cube center. The pull
-is full up to that radius and fades to zero over the next 120 blocks. Source: `cube/CubeGravity.java`. The table in
+**Gravity there.** Exosphere radius = `sqrt(3) * (planet half size + 255.5) + 20`, measured from the cube center. The pull is
+full up to that radius and fades to zero over the next 120 blocks. Source: `cube/CubeGravity.java`. The table in
 [DESIGN.md](../DESIGN.md) was calculated from this.
 
 **Movement there.** As the pull fades, jump and sneak push the player away from and toward the planet. Drag stays as in
@@ -75,9 +75,9 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
    keep it.
 2. **Kicked for floating.** With `allow-flight=false`, vanilla kicks a survival player who does not sink for 80 ticks, unless
    the player's gravity attribute is zero. Cubism changes the movement in space but not that attribute, and nothing in it
-   handles this check. So a player in Cubism's space region may be kicked, also while falling toward a side or the down
-   face, as that is not down in storage. Elytra gliding is exempt. **Not tried in a game.** In the space dimension the
-   add-on sets the attribute, which avoids it.
+   handles this check. So a player in Cubism's space region may be kicked, also while falling toward a side or the down face,
+   as that is not down in storage. Elytra gliding is exempt. **Not tried in a game.** In the space dimension the add-on sets
+   the attribute, which avoids it.
 3. **Game tests have no data dimensions.** `GameTestServer` builds its world from the preset with an empty dimension
    registry. The space dimension is missing there unless a test-only mixin adds it. Cubism turns the test world into a cube
    when the system property `cubism.gametest.cube` is `true`, and that code is in its normal jar.
@@ -85,15 +85,15 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 5. **The flat generator reports a bottom of Y 0**, whatever the dimension says. Use the noise generator.
 6. **Names.** Cubism treats a dimension type as a cube when its namespace is `cubism` and its path starts with
    `cube_overworld`. It treats noise settings as a cube by their id. Keep everything in the add-on's namespace.
-7. **The travel event can be cancelled.** `changeDimension` then returns null. Start the cooldown in that case too.
+7. **The travel event can be cancelled.** `changeDimension` then returns null. Do not try again every tick.
 8. **Attribute changes stay on a player.** The same server player object goes on into the next dimension, so remove the
    gravity change on every way out.
 9. **The far plane of the camera is four times the render distance.** At 2 chunks that is 128 blocks, closer than the planet.
    The planet has to be drawn with its own projection.
 
 10. **The client's look is wrong for a moment.** When it gets a new level, the client makes a new player that looks north
-    (yaw -180) until the server's teleport arrives. It also draws the transition screen twice: once at the change of level, and
-    once while it waits. The held frame has to cover all of this.
+    (yaw -180) until the server's teleport arrives. It also draws the transition screen twice: once at the change of level,
+    and once while it waits. Portals avoid all of this, as the client then keeps both levels.
 
 ## What keeps the overworld loaded
 
@@ -107,16 +107,17 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 
 ## What makes a level a cube
 
-Read this for milestone 8.
+Read this for trial C and milestone 9.
 
 - `SeamLayout.isSeam` says yes only for the noise settings `cubism:seam` and `cubism:seam_nether`. Nearly everything asks it,
   through `SeamLayout.of`.
 - The codec of the vanilla noise generator gets an optional field `cubism` with the cube settings, for **any** noise settings
   (`mixin/worldgen/NoiseBasedChunkGeneratorMixin.java`). Without a `cubism:` settings id, the field has no effect.
-- Layouts are kept for each dimension, on the server and on the client, and the message to the client holds a map of all cubes.
-  So more than one cube is not a problem there.
+- Layouts are kept for each dimension, on the server and on the client, and the message to the client holds a map of all
+  cubes. So more than one cube is not a problem there.
 - A cube that is not the Nether has a space region, a surface at Y 64 and a build top at Y 320. These are constants.
-- Local time goes by the dimension type: namespace `cubism`, path starting with `cube_overworld` (`CubismMod.isCubeOverworld`).
+- Local time goes by the dimension type: namespace `cubism`, path starting with `cube_overworld`
+  (`CubismMod.isCubeOverworld`).
 - `PlanetMap` keeps one map for each server, in one file. The client keeps one map. Only a few vanilla biomes have a ground
   color of their own there.
 - Generating the cube ahead of time is only for the overworld. Other cubes generate as players visit them.
@@ -129,8 +130,7 @@ Read this for milestone 8.
 | Check each player on the server | `PlayerTickEvent.Post` |
 | Change dimension | `changeDimension` with a `DimensionTransition` |
 | Own sky, no clouds, no weather | `RegisterDimensionSpecialEffectsEvent`, with `renderSky`, `renderClouds` and `renderSnowAndRain` of `IDimensionSpecialEffectsExtension` |
-| Held frame or fade in place of the loading screen | `RegisterDimensionTransitionScreenEvent`, which takes a pair of dimensions |
-| Roll on arrival | `ViewportEvent.ComputeCameraAngles` |
+| Another screen in place of the loading screen, if portals fail | `RegisterDimensionTransitionScreenEvent`, which takes a pair of dimensions |
 | Gravity of living things | `Attributes.GRAVITY`, with a transient modifier, from `EntityJoinLevelEvent` |
 
 Outside a cube, Cubism's own sky code hands over to vanilla, which then calls the sky hook above. So a custom sky should work
