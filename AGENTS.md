@@ -4,9 +4,9 @@ CubismReforgedSpace is an add-on mod for the Cubism backport on **Minecraft 1.21
 leave the overworld cube planet, enter a space dimension without a loading screen, and later fly to the planets of the mod Ad
 Astra, which become cubes too.
 
-**Status: milestones 0 to 3 are done: a player flies from the planet to space and back, with a loading screen. Milestone 4 is under way: the
-planet shows from space, from the map that Cubism makes. The three trials in PLAN.md are done too, as throwaway code that is not in this repository. Do not start a milestone until the user asks
-for it.**
+**Status: milestones 0 to 4 are done, but for the frame time on a real graphics card: a player flies from the planet to space
+and back, with a loading screen, and the planet shows from space with what players built. The three trials in PLAN.md are done
+too, as throwaway code that is not in this repository. Do not start a milestone until the user asks for it.**
 
 ## Read first
 

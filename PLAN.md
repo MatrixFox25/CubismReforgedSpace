@@ -171,28 +171,36 @@ Not checked: other sizes than Tiny in a game, two players at once, and riders. A
 The stars, the sun and the picture of the planet, and change 3 of Cubism. First from Cubism's map, then from saved chunks,
 then from Distant Horizons.
 
-**So far:** the stars, the sun and the planet from Cubism's map show in space, with day, night and air. Just inside and just
-outside a portal, over the up, east and down faces, the ground, the sun and the stars have the same place, size and side. The
-air still looks different there. Chunks that the game saved show in detail, in columns from 2 blocks on, and a tower and a lake
-show within seconds after the player left. One explored face of a Tiny cube takes 14 MB of meshes. Still to do: Distant
-Horizons, change 3 of Cubism and the other measurements.
-
-**Found on the way:** on a dedicated server the land was black, in space and in Cubism's near space. Cubism's pull request 21
-solves it. See trap 17 in docs/cubism-integration.md.
+**So far:** all of it works, in singleplayer and with a real client on a dedicated server. What is left is the frame time on a
+real graphics card. It needs Cubism's pull requests 21 and 22, and the pinned commit has both.
 
 Done when
-- [ ] Screenshots from 600, 1200, 5000 and 50,000 blocks look right, and no line shows between tiles of different detail.
-- [ ] A tower and a lake made by a player show from space after a while, with and without Distant Horizons.
-- [ ] **It is cheap.** With the planet in view and nobody on it, the overworld has no loaded chunks. The frame time, next to
-      the same view without the planet, is written down for a Tiny and a Huge cube at 600 and at 5000 blocks, with the memory
-      and the bytes sent to a client. The aim is less than 1 ms for each frame on the user's computer.
-- [ ] Making tiles never loads a chunk, and does not raise the tick time of the server.
-- [ ] Cubism's near space shows the same picture. Screenshots just before and just after the exit, over the up, east and down
+- [x] Screenshots from 730, 1200, 5000 and 50,000 blocks look right, and no line shows between tiles of different detail. At
+      600 blocks a player is inside the portals of a Tiny cube, in Cubism's near space. There the same picture shows.
+- [x] A tower and a lake made by a player show from space after a while, with and without Distant Horizons. They showed within
+      seconds after the player left. Ground that only Distant Horizons knew showed too.
+- [ ] **It is cheap.** With the planet in view and nobody on it, the overworld keeps only its spawn chunks. The costs are in
+      the table below. Still open: less than 1 ms for each frame on the user's computer.
+- [x] Making tiles never loads a chunk, and does not raise the tick time of the server. Noting a chunk takes about 0.05 ms,
+      once when the game saves or unloads it. All else runs on threads of its own.
+- [x] Cubism's near space shows the same picture. Screenshots just before and just after the exit, over the up, east and down
       faces, show the planet at the same size, place and side, with the same detail.
-- [ ] The day side of the planet agrees with the time on the ground at four times of day.
-- [ ] A storm at home does not dim the light in space.
-- [ ] Blocks in front of the planet cover it. What happens to blocks behind it is written down.
-- [ ] Changing worlds, reloading resources and leaving the game while in space leave no errors in the log.
+- [x] The day side of the planet agrees with the time on the ground at four times of day. Both ask Cubism for the sun.
+- [x] A storm at home does not dim the light in space.
+- [x] Blocks in front of the planet cover it. Blocks behind it cover it too, as the planet is a part of the sky.
+- [x] Changing worlds, reloading resources and leaving the game while in space leave no errors in the log.
+
+The cost for a client in the worst case, a planet that somebody saw all of, with hills and trees everywhere. The frames are
+from a computer **without a graphics card**, where an empty space takes 4.5 to 5 ms. So they only compare.
+
+| Half of the cube | Distance | Frame | Memory for meshes | Tiles | Sent, packed |
+|---|---|---|---|---|---|
+| 192 (Tiny) | 600 | 86 ms | 54 MB | 225 | 0.7 MB |
+| 192 (Tiny) | 5000 | 12 ms | 5 MB | 24 | 0.1 MB |
+| 1024 (Huge) | 600 | 212 ms | 181 MB, and more to come | 647 of about 980 | 2.3 MB |
+| 1024 (Huge) | 5000 | 29 ms | 19 MB | 72 | 0.3 MB |
+
+Not checked: a real graphics card, shader packs, two players, and a larger planet with real ground.
 
 ## Milestone 5: Portals
 

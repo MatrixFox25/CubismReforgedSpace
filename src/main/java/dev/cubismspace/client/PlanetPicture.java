@@ -94,7 +94,7 @@ public final class PlanetPicture {
 	}
 
 	/** Forgets the planet of the server that the player leaves. */
-	static void clear() {
+	public static void clear() {
 		// The event for this can come from another thread.
 		Minecraft.getInstance().execute(PlanetPicture::close);
 	}

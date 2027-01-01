@@ -104,8 +104,8 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 11. **Commands in the overworld take the coordinates of the cube**, with 0 at its center. In the space dimension they are the
     normal ones.
 12. **The weather of the overworld counts in every dimension.** The biome of space keeps the rain away, but a storm at home
-    still dims the light there. The client gets the strength of the rain from the server while it fades, so setting it back
-    on the client would flicker.
+    would dim the light there by a third. The client gets the strength of the rain from the server while it fades, so setting
+    it back on the client would flicker. The add-on puts the light back where the client mixes it (`SpaceEffects`).
 13. **The place of a player during its tick is a guess.** The server moves the player by its own reckoning in the player tick,
     and takes that back at the end. `PlayerTickEvent.Post` comes before that, and a place read there is off by up to a step.
     `EntityTickEvent.Post` comes after it. The movement that the client sent is `getKnownMovement`.
@@ -117,8 +117,8 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
     to zero each tick. So a player without speed does not start to fall within about the first 11 blocks. Sneak ends it. This
     happens when the server lags as the player arrives: it takes the movement back ("moved too quickly"), which stops the player.
 17. **Only a client knows the color of grass.** It comes from a texture, so a dedicated server got 0, and the land of the map
-    was black. Cubism's pull request 21 fills the color table at each start of a server, with a formula. The add-on needs that too, for the
-    grass of saved chunks.
+    was black. Cubism's pull request 21 fills the color table at each start of a server, with a formula. The add-on needs that
+    too, for the grass of saved chunks.
 18. **A chunk that is not there yet counts as plains.** So the rain of the overworld fell in space for a moment after each
     arrival, though the biome of space has none. The add-on turns off the weather there by itself.
     The same made the background blue for a moment, as vanilla mixes the sky color of the biome into the fog.

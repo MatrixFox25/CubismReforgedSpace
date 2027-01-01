@@ -114,6 +114,32 @@ final class PictureSteps {
 		return steps;
 	}
 
+	/** Loads the resources again while in space, then leaves the world there and opens it again. The log must stay free of errors. */
+	static List<Step> reload() {
+		List<Step> steps = new ArrayList<>();
+		start(steps);
+		Vec3 from = CORNER.scale(HALF + 730);
+		look(steps, "r_before", from, Vec3.ZERO);
+		steps.add(new Step(5, "load the resources again", mc -> mc.reloadResourcePacks()));
+		steps.add(new Step(1200, mc -> mc.getOverlay() == null, "reloaded", mc -> {
+		}));
+		steps.add(new Step(40, "after the reload", mc -> {
+			log();
+			shot(mc, "r_reloaded");
+		}));
+		steps.add(new Step(20, "leave and come back", mc -> {
+			mc.level.disconnect();
+			mc.disconnect();
+			SpaceVisit.LOGGER.info("VISIT outside: {}", PlanetPicture.describe());
+			mc.createWorldOpenFlows().openWorld("old", mc::stop);
+		}));
+		steps.add(new Step(100, "in space again", mc -> in(mc, Space.LEVEL)));
+		look(steps, "r_again", from, Vec3.ZERO);
+		steps.add(new Step(5, "the same planet", mc -> log()));
+		home(steps);
+		return steps;
+	}
+
 	/** The east face from space, before and after a player was there. With {@code data/cubismspace} deleted in between, what shows is from Distant Horizons. */
 	static List<Step> east(boolean go) {
 		List<Step> steps = new ArrayList<>();

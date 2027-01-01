@@ -9,6 +9,7 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** The look of space: black, without clouds. {@link SpaceSky} draws what is in it. */
 final class SpaceEffects extends DimensionSpecialEffects {
@@ -53,6 +54,20 @@ final class SpaceEffects extends DimensionSpecialEffects {
 	@Override
 	public boolean tickRain(ClientLevel level, int ticks, Camera camera) {
 		return true;
+	}
+
+	/**
+	 * The client has one weather for all dimensions, and dims the light of the sky by it. In space the sun always has its full
+	 * strength, so this puts back what the storm at home took, and leaves out its lightning.
+	 */
+	@Override
+	public void adjustLightmapColors(
+		ClientLevel level, float partialTicks, float skyDarken, float blockLightRedFlicker, float skyLight, int pixelX, int pixelY, Vector3f colors
+	) {
+		float full = LightTexture.getBrightness(level.dimensionType(), pixelY);
+		// As in LightTexture.updateLightTexture, which also makes a dim sky bluish and mixes a bit of grey in.
+		float warm = skyLight * (skyDarken * 0.65F + 0.35F);
+		colors.add((full - warm) * 0.96F, (full - warm) * 0.96F, (full - skyLight) * 0.96F);
 	}
 
 	@Override

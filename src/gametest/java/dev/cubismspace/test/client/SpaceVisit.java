@@ -33,11 +33,10 @@ import org.slf4j.LoggerFactory;
  * with {@code VISIT} to the log. {@code -Pvisit=float} checks weightlessness for some minutes as a survival player, and
  * {@code -Pvisit=again} goes on from there, after a restart of the server. {@code -Pvisit=faces} flies to space and back over
  * each face of the planet, and {@code -Pvisit=elytra} goes there as a survival player and falls home. All of these need a server
- * without allow-flight. {@code -Pvisit=picture} takes pictures of the planet from
- * space, {@code -Pvisit=sides} from both sides of a
- * portal, {@code -Pvisit=built} of a tower and a
- * lake that it builds, {@code -Pvisit=up} on the way up, and
+ * without allow-flight. {@code -Pvisit=picture} takes pictures of the planet from space, {@code -Pvisit=sides} from both
+ * sides of a portal, {@code -Pvisit=built} of a tower and a lake that it builds, {@code -Pvisit=up} on the way up, and
  * {@code -Pvisit=east} of the east face after a stay there. {@code -Pvisit=distant} leaves out the stay.
+ * {@code -Pvisit=reload} reloads the resources and the world while in space, and {@code -Pvisit=cost} measures frames.
  */
 @EventBusSubscriber(modid = CubismSpaceTest.MOD_ID, value = Dist.CLIENT)
 public final class SpaceVisit {
@@ -207,6 +206,8 @@ public final class SpaceVisit {
 		case "picture" -> PictureSteps.steps();
 		case "built" -> PictureSteps.built();
 		case "up" -> PictureSteps.up();
+		case "cost" -> CostSteps.steps();
+		case "reload" -> PictureSteps.reload();
 		case "east" -> PictureSteps.east(true);
 		case "distant" -> PictureSteps.east(false);
 		case "sides" -> PictureSteps.sides();

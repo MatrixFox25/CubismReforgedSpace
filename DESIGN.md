@@ -158,7 +158,8 @@ coarse one. On the way up it fades in between 45 and 85 percent of the way from 
 
 Distant Horizons does not draw the planet itself: it draws a dimension that the client has, and knows no place in space.
 
-Limits: clouds, mobs and other players do not show on a planet from space.
+Limits: clouds, mobs and other players do not show on a planet from space. All blocks in space cover the planet, even those
+behind it, as the planet is a part of the sky.
 
 ## Loading and unloading
 
