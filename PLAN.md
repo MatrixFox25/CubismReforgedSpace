@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `e571b2a` |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `ab26a5f` |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
@@ -135,7 +135,7 @@ Found: on such a server, vanilla also kicks for a long fall. See milestone 3, an
 Not checked: how it feels to play, boats and other vehicles that a player steers in space, and how long arrows that missed stay
 in a loaded chunk. Nothing removes them.
 
-## Milestone 3: The round trip. Done, 2027-01-01, except for the pin of Cubism
+## Milestone 3: The round trip. Done, 2027-01-01
 
 Add the geometry and the Cubism link. A player who passes the place of a portal is simply moved, with the vanilla loading
 screen. Milestone 5 replaces this.
@@ -145,7 +145,7 @@ Done when
       the planet, both ways.
 - [x] From each of the six faces of a Tiny cube, a creative player flies up, arrives, and returns over the same face.
 - [x] On a server with `allow-flight=false`, a survival player who falls home is not kicked. Vanilla kicks for any fall of more
-      than 80 ticks, about 160 blocks. This needs Cubism's pull request 18, which the pinned commit does not have yet.
+      than 80 ticks, about 160 blocks. Cubism's pull request 18 solves this.
 - [x] A survival player gets to space with an elytra and rockets, and the number of rockets is written down.
 - [x] **The overworld unloads.** With `spawnChunkRadius` 0 and nobody left there, the number of loaded overworld chunks goes
       to zero, and stays there for ten minutes. With the default rule, only the spawn chunks stay. If Cubism holds chunks,

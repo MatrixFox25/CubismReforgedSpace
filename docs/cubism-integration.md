@@ -2,14 +2,14 @@
 
 Facts about Cubism and Minecraft that the design depends on. Read this before you touch the Cubism link or the travel code.
 
-- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `e571b2a` (2027-01-01). Paths
+- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `ab26a5f` (2027-01-01). Paths
   below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
 - **Minecraft:** the sources of 1.21.1 with NeoForge 21.1.268, as the Gradle task `createMinecraftArtifacts` makes them.
 
 Everything here was **read in the code, not seen in a running game**, unless it says so. When the pinned commit changes,
 check this file again.
 
-What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 46 game tests.
+What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 47 game tests.
 
 ## Which branch
 
@@ -77,8 +77,8 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 2. **Kicked for floating.** With `allow-flight=false`, vanilla kicks a survival player with no block around for 80 ticks,
    unless the player has no gravity. **A plain fall counts too**: the check for sinking never works, so a fall of more than
    about 160 blocks is a kick. The count also goes on while there is no gravity, and then kicks the player in the first tick
-   at home. So the add-on makes a player count as not floating in space, and Cubism does the same in its near space. Its
-   pull request 18, which is not in the pinned commit yet, does it for a player who falls too.
+   at home. So the add-on makes a player count as not floating in space, and Cubism does the same in its near space and for
+   a player who falls.
 3. **Game tests have no data dimensions.** `GameTestServer` builds its world from the preset with an empty dimension
    registry. A mixin in the test mod of this add-on (`src/gametest`) puts the space dimension in. Cubism turns the test world into a cube
    when the system property `cubism.gametest.cube` is `true`, and that code is in its normal jar.
