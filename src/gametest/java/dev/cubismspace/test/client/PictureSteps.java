@@ -61,6 +61,24 @@ final class PictureSteps {
 		return steps;
 	}
 
+	/** The way up through near space, where the picture takes the place of the one of Cubism. */
+	static List<Step> up() {
+		List<Step> steps = new ArrayList<>();
+		steps.add(new Step(100, "home", mc -> {
+			mc.options.hideGui = true;
+			command(mc, "gamemode spectator");
+			command(mc, "gamerule doDaylightCycle false");
+			command(mc, "time set 6000");
+			command(mc, "execute in minecraft:overworld run tp @s 0 700 0");
+		}));
+		steps.add(new Step(100, "near space", mc -> in(mc, Level.OVERWORLD)));
+		for (int height : new int[] {200, 320, 380, 440, 500, 560, 620, 710}) {
+			look(steps, "u_" + height, new Vec3(100.0, HALF + height, 100.0), new Vec3(0.0, 0.0, 0.0));
+		}
+		home(steps);
+		return steps;
+	}
+
 	/** What a player builds on the up face and beside an edge on the east face, and how it looks from space after the player left. */
 	static List<Step> built() {
 		List<Step> steps = new ArrayList<>();
@@ -90,6 +108,35 @@ final class PictureSteps {
 			steps.add(new Step(60, "after " + distance, mc -> {
 				log();
 				shot(mc, "b_" + distance);
+			}));
+		}
+		home(steps);
+		return steps;
+	}
+
+	/** The east face from space, before and after a player was there. With {@code data/cubismspace} deleted in between, what shows is from Distant Horizons. */
+	static List<Step> east(boolean go) {
+		List<Step> steps = new ArrayList<>();
+		if (go) {
+			steps.add(new Step(100, "home", mc -> {
+				command(mc, "gamemode spectator");
+				command(mc, "execute in minecraft:overworld run tp @s " + (HALF + 60) + " 20 20");
+			}));
+			steps.add(new Step(300, "over the east face", mc -> {
+				SpaceVisit.LOGGER.info("VISIT stored at {}", mc.player.position());
+				shot(mc, "d_ground");
+			}));
+		}
+		start(steps);
+		// The sun stands over the east face.
+		steps.add(new Step(5, "morning", mc -> command(mc, "time set 0")));
+		look(steps, "d_0", new Vec3(900.0, 350.0, 350.0), Vec3.ZERO);
+		for (int k = 1; k <= 5; k++) {
+			String name = "d_" + k;
+			steps.add(new Step(100, name, mc -> {
+				log();
+				SpaceVisit.LOGGER.info("VISIT {} chunks loaded in the overworld", mc.getSingleplayerServer().overworld().getChunkSource().getLoadedChunksCount());
+				shot(mc, name);
 			}));
 		}
 		home(steps);

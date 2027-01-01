@@ -30,12 +30,12 @@ final class SpaceSky {
 	private static final float SUN_SIZE = 30.0F;
 	private static final float SUN_DISTANCE = 100.0F;
 
-	static void draw(ClientLevel level, Matrix4f view, Camera camera, Matrix4f projection) {
+	static void draw(ClientLevel level, float partialTick, Matrix4f view, Camera camera, Matrix4f projection) {
 		if (camera.getEntity() instanceof LivingEntity entity && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) {
 			return;
 		}
-		// The time does not run on between two ticks, as the one of Cubism does not.
-		long ticks = level.getDayTime();
+		// Cubism lets the sun move between two ticks in the same way.
+		double ticks = level.getDayTime() + partialTick;
 		Matrix4f sky = new Matrix4f(view).mul(new Matrix4f(CubismLink.skyTurn(ticks)));
 		float fogStart = RenderSystem.getShaderFogStart();
 		FogRenderer.setupNoFog();
@@ -53,7 +53,7 @@ final class SpaceSky {
 		RenderSystem.enableDepthTest();
 		RenderSystem.depthMask(true);
 		// The planet stands in the middle of this dimension.
-		PlanetPicture.draw(view, projection, camera.getPosition(), CubismLink.sunDirection(ticks));
+		PlanetPicture.draw(view, projection, camera.getPosition(), CubismLink.sunDirection(ticks), 1.0F);
 		RenderSystem.setShaderFogStart(fogStart);
 	}
 

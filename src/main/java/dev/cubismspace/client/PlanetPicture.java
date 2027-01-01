@@ -9,12 +9,19 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.cubismspace.geometry.Surface;
 import dev.cubismspace.geometry.SurfaceMesh;
+import dev.cubismspace.link.CubismClientLink;
+import dev.cubismspace.link.CubismLink;
 import dev.cubismspace.picture.ClientPictures;
+import dev.cubismspace.picture.SurfaceRequest;
 import dev.cubismspace.picture.TilePayload;
 import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
@@ -26,17 +33,26 @@ public final class PlanetPicture {
 	/** How far over the surface the air shows, in blocks. The shader of the air has the same number. */
 	private static final float AIR = 256.0F;
 
-	private static @Nullable Surface surface;
+	/** Where on the way from the ground to a portal a client asks for the planet, and where it starts and ends to show instead of Cubism's. */
+	private static final double ASK_FROM = 0.25;
+	private static final double FADE_FROM = 0.45;
+	private static final double FADE_TO = 0.85;
+	private static final long ASK_AGAIN = 5_000;
+
 	private static @Nullable PlanetTiles tiles;
 	private static @Nullable VertexBuffer box;
 	private static String shown = "";
+	private static long asked;
 
 	static final ClientPictures RECEIVER = new ClientPictures() {
 		@Override
 		public void surface(Surface next) {
-			close();
-			surface = next;
-			tiles = new PlanetTiles(next);
+			if (tiles != null && tiles.half() == next.half()) {
+				tiles.coarse(next);
+			} else {
+				close();
+				tiles = new PlanetTiles(next);
+			}
 		}
 
 		@Override
@@ -47,6 +63,36 @@ public final class PlanetPicture {
 		}
 	};
 
+	/** In the near space of Cubism this takes over on the way up, and is all there is where the portals stand. */
+	static final CubismClientLink.NearSpaceView NEAR_SPACE = new CubismClientLink.NearSpaceView() {
+		@Override
+		public float share(CubismLink.Planet planet, double height) {
+			double part = height / (planet.portals().half() - planet.half());
+			if (part < ASK_FROM) {
+				return 0.0F;
+			}
+			if (tiles == null) {
+				ask();
+				return 0.0F;
+			}
+			return tiles.ready() ? (float) Mth.smoothstep(Mth.clamp((part - FADE_FROM) / (FADE_TO - FADE_FROM), 0.0, 1.0)) : 0.0F;
+		}
+
+		@Override
+		public void draw(Matrix4f view, Matrix4f projection, Vec3 camera, Vector3f sun, float share) {
+			PlanetPicture.draw(view, projection, camera, sun, share);
+		}
+	};
+
+	private static void ask() {
+		ClientPacketListener connection = Minecraft.getInstance().getConnection();
+		long now = Util.getMillis();
+		if (connection != null && now - asked > ASK_AGAIN && connection.hasChannel(SurfaceRequest.TYPE)) {
+			asked = now;
+			PacketDistributor.sendToServer(new SurfaceRequest());
+		}
+	}
+
 	/** Forgets the planet of the server that the player leaves. */
 	static void clear() {
 		// The event for this can come from another thread.
@@ -54,7 +100,6 @@ public final class PlanetPicture {
 	}
 
 	private static void close() {
-		surface = null;
 		if (tiles != null) {
 			tiles.close();
 			tiles = null;
@@ -66,31 +111,44 @@ public final class PlanetPicture {
 		return shown;
 	}
 
-	/** Draws over the sky, and leaves the depth buffer empty for the blocks. {@code camera} is the place from the center of the planet. */
-	static void draw(Matrix4f view, Matrix4f projection, Vec3 camera, Vector3f sun) {
+	/**
+	 * Draws over the sky, and leaves the depth buffer empty for the blocks.
+	 *
+	 * @param camera  the place from the center of the planet
+	 * @param opacity less than 1 where the picture takes the place of another one
+	 */
+	static void draw(Matrix4f view, Matrix4f projection, Vec3 camera, Vector3f sun, float opacity) {
 		ShaderInstance ground = PlanetShaders.ground;
 		ShaderInstance air = PlanetShaders.air;
-		if (surface == null || tiles == null || ground == null || air == null) {
+		if (tiles == null || ground == null || air == null) {
 			return;
 		}
-		float reach = (surface.half() + AIR) * (float) Math.sqrt(3.0);
+		float reach = (tiles.half() + AIR) * (float) Math.sqrt(3.0);
 		float distance = (float) camera.length();
 		Matrix4f farther = withDepth(projection, Math.max(distance - reach, 0.5F), distance + reach);
 		Matrix4f place = new Matrix4f(view).translate((float) -camera.x, (float) -camera.y, (float) -camera.z);
 
-		RenderSystem.disableBlend();
+		if (opacity < 1.0F) {
+			RenderSystem.enableBlend();
+			RenderSystem.defaultBlendFunc();
+		} else {
+			RenderSystem.disableBlend();
+		}
 		RenderSystem.enableCull();
 		RenderSystem.enableDepthTest();
 		RenderSystem.depthFunc(GL11.GL_LEQUAL);
 		RenderSystem.depthMask(true);
-		uniforms(ground, camera, sun);
+		uniforms(ground, camera, sun, opacity);
 		ground.setDefaultUniforms(VertexFormat.Mode.QUADS, place, farther, Minecraft.getInstance().getWindow());
 		ground.apply();
 		List<VertexBuffer> meshes = tiles.choose(camera, new FrustumIntersection(new Matrix4f(farther).mul(place)));
-		for (VertexBuffer mesh : meshes) {
-			mesh.bind();
-			mesh.draw();
+		if (opacity < 1.0F) {
+			// The depth alone first, or hills would show through the ones in front of them.
+			RenderSystem.colorMask(false, false, false, false);
+			drawAll(meshes);
+			RenderSystem.colorMask(true, true, true, true);
 		}
+		drawAll(meshes);
 		ground.clear();
 		shown = tiles.describe(meshes);
 
@@ -102,9 +160,9 @@ public final class PlanetPicture {
 		RenderSystem.depthMask(false);
 		RenderSystem.enableBlend();
 		RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-		uniforms(air, camera, sun);
+		uniforms(air, camera, sun, opacity);
 		box.bind();
-		box.drawWithShader(place.scale(surface.half() + AIR), farther, air);
+		box.drawWithShader(place.scale(tiles.half() + AIR), farther, air);
 		VertexBuffer.unbind();
 		RenderSystem.defaultBlendFunc();
 		RenderSystem.disableBlend();
@@ -114,8 +172,16 @@ public final class PlanetPicture {
 		RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
 	}
 
-	private static void uniforms(ShaderInstance shader, Vec3 camera, Vector3f sun) {
-		shader.safeGetUniform("Half").set((float) surface.half());
+	private static void drawAll(List<VertexBuffer> meshes) {
+		for (VertexBuffer mesh : meshes) {
+			mesh.bind();
+			mesh.draw();
+		}
+	}
+
+	private static void uniforms(ShaderInstance shader, Vec3 camera, Vector3f sun, float opacity) {
+		shader.safeGetUniform("Opacity").set(opacity);
+		shader.safeGetUniform("Half").set((float) tiles.half());
 		shader.safeGetUniform("Camera").set((float) camera.x, (float) camera.y, (float) camera.z);
 		shader.safeGetUniform("Sun").set(sun);
 	}

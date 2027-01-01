@@ -35,7 +35,9 @@ import org.slf4j.LoggerFactory;
  * each face of the planet, and {@code -Pvisit=elytra} goes there as a survival player and falls home. All of these need a server
  * without allow-flight. {@code -Pvisit=picture} takes pictures of the planet from
  * space, {@code -Pvisit=sides} from both sides of a
- * portal, and {@code -Pvisit=built} of a tower and a lake that it builds.
+ * portal, {@code -Pvisit=built} of a tower and a
+ * lake that it builds, {@code -Pvisit=up} on the way up, and
+ * {@code -Pvisit=east} of the east face after a stay there. {@code -Pvisit=distant} leaves out the stay.
  */
 @EventBusSubscriber(modid = CubismSpaceTest.MOD_ID, value = Dist.CLIENT)
 public final class SpaceVisit {
@@ -204,6 +206,9 @@ public final class SpaceVisit {
 		case "elytra" -> TripSteps.elytra();
 		case "picture" -> PictureSteps.steps();
 		case "built" -> PictureSteps.built();
+		case "up" -> PictureSteps.up();
+		case "east" -> PictureSteps.east(true);
+		case "distant" -> PictureSteps.east(false);
 		case "sides" -> PictureSteps.sides();
 		default -> LOOK;
 	};

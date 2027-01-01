@@ -37,7 +37,7 @@ final class SpaceEffects extends DimensionSpecialEffects {
 
 	@Override
 	public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f view, Camera camera, Matrix4f projection, boolean isFoggy, Runnable setupFog) {
-		SpaceSky.draw(level, view, camera, projection);
+		SpaceSky.draw(level, partialTick, view, camera, projection);
 		return true;
 	}
 

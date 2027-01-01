@@ -2,6 +2,7 @@ package dev.cubismspace.client;
 
 import dev.cubismspace.CubismSpace;
 import dev.cubismspace.Space;
+import dev.cubismspace.link.CubismClientLink;
 import dev.cubismspace.picture.ClientPictures;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -16,6 +17,7 @@ public final class CubismSpaceClient {
 	public CubismSpaceClient(IEventBus modBus) {
 		modBus.addListener((RegisterDimensionSpecialEffectsEvent event) -> event.register(Space.ID, new SpaceEffects()));
 		modBus.addListener(PlanetShaders::register);
+		CubismClientLink.show(PlanetPicture.NEAR_SPACE);
 		ClientPictures.receiver(PlanetPicture.RECEIVER);
 		NeoForge.EVENT_BUS.addListener(SpaceSwimming::onInput);
 		NeoForge.EVENT_BUS.addListener(SpaceEffects::onFogColor);

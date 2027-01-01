@@ -6,6 +6,8 @@ in vec3 side;
 
 uniform float Half;
 uniform vec3 Sun;
+// Less than 1 on the way up, where this fades in over the planet of Cubism.
+uniform float Opacity;
 
 out vec4 fragColor;
 
@@ -22,5 +24,5 @@ void main() {
     // Night falls by the up of the ground. By day, the sides of the hills away from the sun are a bit darker. More of that made
     // forests grainy, as the side of a tree is about a pixel there.
     float day = daylight(up) * (0.68 + 0.32 * daylight(normalize(side)));
-    fragColor = vec4(color * mix(vec3(0.07, 0.09, 0.16), vec3(1.0), day), 1.0);
+    fragColor = vec4(color * mix(vec3(0.07, 0.09, 0.16), vec3(1.0), day), Opacity);
 }

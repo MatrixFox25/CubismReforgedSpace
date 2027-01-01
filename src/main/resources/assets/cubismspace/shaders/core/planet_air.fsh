@@ -5,6 +5,8 @@ in vec3 place;
 uniform float Half;
 uniform vec3 Camera;
 uniform vec3 Sun;
+// Less than 1 on the way up, where this fades in over the planet of Cubism.
+uniform float Opacity;
 
 out vec4 fragColor;
 
@@ -58,5 +60,5 @@ void main() {
         light += through * (1.0 - keep) * tint * (day * 0.98 + 0.02);
         through *= keep;
     }
-    fragColor = vec4(light, 1.0 - through);
+    fragColor = vec4(light, 1.0 - through) * Opacity;
 }

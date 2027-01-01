@@ -84,6 +84,11 @@ public final class PictureServer {
 					ClientPictures.receiver().tile(payload);
 				}
 			})
+			.playToServer(SurfaceRequest.TYPE, SurfaceRequest.CODEC, (payload, context) -> {
+				if (context.player() instanceof ServerPlayer player) {
+					view(player);
+				}
+			})
 			.playToServer(TileRequest.TYPE, TileRequest.CODEC, (payload, context) -> {
 				if (context.player() instanceof ServerPlayer player && current != null) {
 					current.asked(player, payload.tiles());

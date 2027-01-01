@@ -68,17 +68,47 @@ final class PlanetTiles {
 
 	private final Map<Tile, Node> nodes = new HashMap<>();
 	private final List<TileRequest.Wanted> wanted = new ArrayList<>();
-	private final Surface coarse;
-	private final int lowest;
+	private Surface coarse;
+	private int lowest;
+	/** Counts the coarse grounds. */
+	private int turn;
 	private int building;
 	private long requested;
 	private long swept;
 	private boolean closed;
 
 	PlanetTiles(Surface coarse) {
-		this.coarse = coarse;
+		this.coarse(coarse);
+	}
+
+	/** Takes another coarse ground for the same planet. What shows stays until it is made again. */
+	void coarse(Surface next) {
+		this.coarse = next;
 		// The ground that players dug out beside a tile can be lower than all of the coarse one.
-		this.lowest = coarse.lowest() - 64;
+		this.lowest = next.lowest() - 64;
+		this.turn++;
+		this.nodes.values().forEach(node -> node.built = false);
+	}
+
+	int half() {
+		return this.coarse.half();
+	}
+
+	/** Whether the whole planet can show, be it coarse. It starts to get there. */
+	boolean ready() {
+		int root = Tile.rootLevel(this.coarse.half());
+		boolean all = true;
+		for (CubeFace face : CubeFace.values()) {
+			for (int k = 0; k < 4; k++) {
+				Node node = this.nodes.computeIfAbsent(new Tile(face, root, -(k >> 1), -(k & 1)), Node::new);
+				node.used = Util.getMillis();
+				if (!node.built && !node.building && this.building < BUILDING_AT_ONCE) {
+					this.build(node);
+				}
+				all &= node.shows;
+			}
+		}
+		return all;
 	}
 
 	/** The meshes to draw for a camera at a place from the center of the planet. */
@@ -195,9 +225,15 @@ final class PlanetTiles {
 		// What comes while this builds sets it back, and the mesh is made again.
 		node.built = true;
 		this.building++;
-		CompletableFuture.supplyAsync(() -> Built.of(this.patch(node.tile, columns), this.coarse.half(), this.lowest), Util.backgroundExecutor()).whenCompleteAsync((built, error) -> {
+		Surface ground = this.coarse;
+		int under = this.lowest;
+		int began = this.turn;
+		CompletableFuture.supplyAsync(() -> Built.of(patch(node.tile, columns, ground), ground.half(), under), Util.backgroundExecutor()).whenCompleteAsync((built, error) -> {
 			this.building--;
 			node.building = false;
+			if (began != this.turn) {
+				node.built = false;
+			}
 			if (error != null) {
 				CubismSpace.LOGGER.error("Could not build a part of the planet: {}", node.tile, error);
 				return;
@@ -215,8 +251,8 @@ final class PlanetTiles {
 		}, Minecraft.getInstance());
 	}
 
-	private @Nullable Patch patch(Tile tile, @Nullable TileColumns columns) {
-		return columns != null ? columns.patch(tile, this.coarse) : this.coarse.patch(tile.face(), tile.u(), tile.v(), tile.size());
+	private static @Nullable Patch patch(Tile tile, @Nullable TileColumns columns, Surface coarse) {
+		return columns != null ? columns.patch(tile, coarse) : coarse.patch(tile.face(), tile.u(), tile.v(), tile.size());
 	}
 
 	void close() {
