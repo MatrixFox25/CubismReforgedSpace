@@ -80,8 +80,10 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
    as that is not down in storage. Elytra gliding is exempt. **Not tried in a game.** In the space dimension the add-on sets
    the attribute, which avoids it.
 3. **Game tests have no data dimensions.** `GameTestServer` builds its world from the preset with an empty dimension
-   registry. The space dimension is missing there unless a test-only mixin adds it. Cubism turns the test world into a cube
+   registry. A mixin in the test mod of this add-on (`src/gametest`) puts the space dimension in. Cubism turns the test world into a cube
    when the system property `cubism.gametest.cube` is `true`, and that code is in its normal jar.
+   The test server ends **without an error when it finds no tests**. It picks them by `templateNamespace`, so a test that
+   borrows a structure of another mod is left out without a word.
 4. **World border.** The border of the overworld is copied to every other dimension, with the same size.
 5. **The flat generator reports a bottom of Y 0**, whatever the dimension says. Use the noise generator.
 6. **Names.** Cubism treats a dimension type as a cube when its namespace is `cubism` and its path starts with
@@ -95,6 +97,11 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 10. **The client's look is wrong for a moment.** When it gets a new level, the client makes a new player that looks north
     (yaw -180) until the server's teleport arrives. It also draws the transition screen twice: once at the change of level,
     and once while it waits. Portals avoid all of this, as the client then keeps both levels.
+11. **Commands in the overworld take the coordinates of the cube**, with 0 at its center. In the space dimension they are the
+    normal ones.
+12. **The weather of the overworld counts in every dimension.** The biome of space keeps the rain away, but a storm at home
+    still dims the light there. The client gets the strength of the rain from the server while it fades, so setting it back
+    on the client would flicker.
 
 ## What keeps the overworld loaded
 

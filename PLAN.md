@@ -88,16 +88,34 @@ Done when
 Not checked: Windows and macOS, and a server from NeoForge's installer. The server was the one of the development setup, with the
 built jar of the add-on in its `mods` folder.
 
-## Milestone 1: The dimension
+## Milestone 1: The dimension. Done, 2027-01-01
 
 Add the dimension type, biome, generator and dimension as data, with a plain black sky.
 
 Done when
-- [ ] A command teleports a player there and back, on a client and on a dedicated server.
-- [ ] A Cubism world made **before** the add-on was installed has the dimension too.
-- [ ] No mobs spawn and it does not rain. Blocks can be placed at Y -512 and Y 511.
-- [ ] Memory and tick time with 5 players spread out in space are written down, next to the same in the overworld. This
+- [x] A command teleports a player there and back, on a client and on a dedicated server.
+- [x] A Cubism world made **before** the add-on was installed has the dimension too, on both.
+- [x] No mobs spawn and it does not rain. Blocks can be placed at Y -512 and Y 511.
+- [x] Memory and tick time with 5 players spread out in space are written down, next to the same in the overworld. This
       decides whether the build height stays.
+
+**The build height stays.** Space costs more memory than the overworld and much less time. Half the height would save 250 MB
+with five players far apart, and no time.
+
+| Five players, view distance 10, no two near each other | Chunks | Memory for them | Tick time | Mobs after 1,200 ticks at night |
+|---|---|---|---|---|
+| Space, Y -512 to 511 | 11,045 | 601 MB | 4.2 ms | 0 |
+| Space, Y -256 to 255 | 11,045 | 351 MB | 4.3 ms | 0 |
+| Overworld, a cube of 48 chunks, loaded from disk | 11,132 | 270 MB | 21 to 22 ms | 491 to 495 |
+
+This is the server alone, without clients, on a machine with 4 cores (`./gradlew runMeasure`). The first and second row are
+one run each, the third is two. An earlier run of space at full height used 668 MB. Overworld chunks use more when they are
+new: 583 MB in one run.
+
+Not checked: the memory and frame time of a client, and beds and respawn anchors in space.
+
+Known: a storm at home dims the light in space, see trap 12 in
+[docs/cubism-integration.md](docs/cubism-integration.md). That is for milestone 4, with the sky.
 
 ## Milestone 2: Weightlessness
 
@@ -139,6 +157,7 @@ Done when
 - [ ] Cubism's near space shows the same picture. Screenshots just before and just after the exit, over the up, east and down
       faces, show the planet at the same size, place and side, with the same detail.
 - [ ] The day side of the planet agrees with the time on the ground at four times of day.
+- [ ] A storm at home does not dim the light in space.
 - [ ] Blocks in front of the planet cover it. What happens to blocks behind it is written down.
 - [ ] Changing worlds, reloading resources and leaving the game while in space leave no errors in the log.
 

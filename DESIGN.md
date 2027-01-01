@@ -224,12 +224,12 @@ the space dimension.
 | Build height | Y -512 to 511, with the middle of each planet at Y 0 | Room for stations beside a planet. Blocks cannot be placed far above or below it. Ships can fly there, and be built on the ground first |
 | Generator | Vanilla noise generator that makes only air | The flat generator reports a bottom of Y 0, which breaks height rules |
 | Biome | One of its own, with no mob spawns, no rain, no music at first | Nothing should spawn in the void |
-| Light | Sky light on, no ceiling | Blocks lit by the sun |
-| Time | Shared with the overworld | The day of a planet, and the places of all planets, go by it |
+| Light | Sky light on, no ceiling, the sun always at noon | Blocks lit by the sun, also when it is night at home |
+| Time | The clock is shared with the overworld | The day of a planet, and the places of all planets, go by it. Only the light does not |
 | World border | Its own, and not a copy of the overworld's | The regions are spread out |
 
-A column of 1024 blocks is 2.7 times as tall as the overworld's. If empty chunks cost too much (measured in milestone 1),
-lower it to Y -256 to 255.
+A column of 1024 blocks is 2.7 times as tall as the overworld's. Empty chunks are cheap enough for it: they take more memory
+than chunks of the overworld and a fifth of the tick time. The numbers are in [PLAN.md](PLAN.md), at milestone 1.
 
 Rules in it:
 

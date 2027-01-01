@@ -1,0 +1,11 @@
+{
+  "type": "cubismspace:space",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "cubismspace:space",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "cubismspace:space"
+    }
+  }
+}

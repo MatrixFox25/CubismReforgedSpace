@@ -18,6 +18,12 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew build
+      # The server of the game tests ends without an error when it finds no tests, so look for its last line too.
+      - name: Game tests
+        shell: bash
+        run: |
+          ./gradlew runGameTestServer | tee gametest.log
+          grep -q 'All [0-9]* required tests passed' gametest.log
       - uses: actions/upload-artifact@v4
         with:
           name: cubismspace
