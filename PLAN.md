@@ -151,8 +151,8 @@ Done when
       to zero, and stays there for ten minutes. With the default rule, only the spawn chunks stay. If Cubism holds chunks,
       write down which.
 
-**Rockets** from a hill on a Tiny cube to space, 685 blocks straight up in 24 seconds: 18 with a flight duration of 1, 12
-with 2, 10 with 3. The fall home takes 13 seconds and kills.
+**Rockets** from a hill on a Tiny cube to space, 685 blocks straight up in 24 seconds: 17 or 18 with a flight duration of
+1, 12 or 13 with 2, 10 with 3. The fall home takes 13 seconds and kills.
 
 **Unloading**, on a Tiny cube with one player and a view of 10 chunks (`./gradlew runUnload`):
 

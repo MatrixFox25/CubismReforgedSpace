@@ -166,9 +166,13 @@ final class TripSteps {
 			check(mc.level.dimension() == Space.LEVEL && !mc.player.isFallFlying(), "no gliding in space, at " + mc.player.position());
 			mc.options.keyShift.setDown(true);
 		}));
-		steps.add(new Step(900, mc -> isIn(mc, Level.OVERWORLD), "back in near space", mc -> mc.options.keyShift.setDown(false)));
+		// The loading screen released the key. The pull is too weak to start a fall in the first blocks: a player who lost the
+		// speed there, by a correction of a server that lags, floats until the key is down.
+		steps.add(new Step(900, mc -> isIn(mc, Level.OVERWORLD), "back in near space", mc -> mc.options.keyShift.setDown(true)));
+		steps.add(new Step(400, mc -> CubismLink.planet(mc.level).fromCenter(mc.player.position()) instanceof Vec3 at && at.y < PORTAL - 30.0,
+			"let go and fall", mc -> mc.options.keyShift.setDown(false)));
 		// The fall ends in death, and the player is at the spawn again.
-		steps.add(new Step(1200, mc -> mc.player.onGround(), "fell home", mc -> check(mc.player.level().dimension() == Level.OVERWORLD, "on the ground at " + mc.player.position())));
+		steps.add(new Step(1200, mc -> mc.player.onGround(), "fell home", mc -> check(mc.player.level().dimension() == Level.OVERWORLD && mc.player.onGround(), "on the ground at " + mc.player.position())));
 	}
 
 	/** Lights the next rocket when the last one is burnt out. */

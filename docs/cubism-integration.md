@@ -112,6 +112,9 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
     change of dimension that is Y. So jump and sneak do not lead away from a side face or toward it there.
 15. **The loading screen releases all keys.** The game reads the keyboard again after it, so a player notices nothing, but a
     scripted client has to press its keys again.
+16. **A player at rest just inside a portal hovers.** The pull starts from zero there, and vanilla sets a speed under 0.003
+    to zero each tick. So a player without speed does not start to fall within about the first 11 blocks. Sneak ends it. This
+    happens when the server lags as the player arrives: it takes the movement back ("moved too quickly"), which stops the player.
 
 ## What keeps the overworld loaded
 
