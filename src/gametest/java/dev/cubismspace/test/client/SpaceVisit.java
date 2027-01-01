@@ -27,11 +27,12 @@ import org.slf4j.LoggerFactory;
 /**
  * A scripted visit to space by {@code ./gradlew runSpaceVisit}, in the world of {@code -Pworld=<save>} or on the server of
  * {@code -Pjoin=<address>}. The player has to be allowed to use commands. It writes screenshots to read, and lines that start
- * with {@code VISIT} to the log.
+ * with {@code VISIT} to the log. {@code -Pvisit=float} checks weightlessness for some minutes as a survival player, and
+ * {@code -Pvisit=again} goes on from there, after a restart of the server. Both need a server without allow-flight.
  */
 @EventBusSubscriber(modid = CubismSpaceTest.MOD_ID, value = Dist.CLIENT)
 public final class SpaceVisit {
-	private static final boolean ENABLED = Boolean.getBoolean("cubismspace.visit");
+	private static final String VISIT = System.getProperty("cubismspace.visit");
 	private static final Logger LOGGER = LoggerFactory.getLogger("cubismspace-visit");
 	private static final int TIMEOUT = 1200;
 
@@ -44,7 +45,7 @@ public final class SpaceVisit {
 	}
 
 	/** Each step runs when its number of ticks has passed since the one before. */
-	private static final List<Step> STEPS = List.of(
+	private static final List<Step> LOOK = List.of(
 		new Step(100, "home", mc -> {
 			mc.options.cloudStatus().set(CloudStatus.FANCY);
 			mc.options.hideGui = true;
@@ -99,6 +100,100 @@ public final class SpaceVisit {
 		new Step(20, "end", Minecraft::stop)
 	);
 
+	private static final int TWO_MINUTES = 2400;
+	private static double startY;
+
+	private static final List<Step> FLOAT = List.of(
+		new Step(100, "home", mc -> {
+			mc.options.hideGui = true;
+			command(mc, "gamerule doImmediateRespawn true");
+			command(mc, "weather clear");
+			command(mc, "time set 6000");
+			command(mc, "gamemode survival");
+			command(mc, "effect give @s minecraft:regeneration infinite 4 true");
+			command(mc, "execute in cubismspace:space run tp @s 0.5 100 0.5 0 0");
+		}),
+		new Step(60, "in space", mc -> {
+			in(mc, Space.LEVEL);
+			command(mc, "summon minecraft:pig -1.5 100 5.5");
+			command(mc, "summon minecraft:item 0.5 100 4.5 {Item:{id:\"minecraft:diamond\",count:1}}");
+			command(mc, "summon minecraft:arrow 1.5 101 4.5");
+			command(mc, "summon minecraft:falling_block 2.5 100 5.5 {BlockState:{Name:\"minecraft:red_sand\"},Time:1}");
+			command(mc, "setblock -3 100 5 minecraft:sand");
+			startY = mc.player.getY();
+		}),
+		new Step(200, "after ten seconds", mc -> shot(mc, "a_floating")),
+		new Step(TWO_MINUTES, "after two minutes in space", mc -> {
+			check(mc.player.getY() == startY, "still at Y " + mc.player.getY());
+			mc.options.keyJump.setDown(true);
+		}),
+		new Step(40, "jump for two seconds", mc -> {
+			check(mc.player.getY() > startY + 5.0, "up to Y " + mc.player.getY());
+			mc.options.keyJump.setDown(false);
+			mc.options.keyShift.setDown(true);
+		}),
+		new Step(80, "sneak for four seconds", mc -> {
+			check(mc.player.getY() < startY, "down to Y " + mc.player.getY());
+			mc.options.keyShift.setDown(false);
+			command(mc, "effect clear @s");
+			command(mc, "tp @s 0.5 -700 0.5");
+		}),
+		new Step(100, "under the world", mc -> {
+			check(Math.abs(mc.player.getY() + 700.0) < 30.0 && mc.player.getHealth() == mc.player.getMaxHealth(),
+				"at Y " + mc.player.getY() + " with health " + mc.player.getHealth());
+			// In the coordinates of the cube this is beside the planet, in the space of Cubism.
+			command(mc, "execute in minecraft:overworld run tp @s 2000 0 0 90 0");
+		}),
+		new Step(60, "near space", mc -> {
+			in(mc, Level.OVERWORLD);
+			shot(mc, "b_near_space");
+		}),
+		new Step(TWO_MINUTES, "after two minutes in near space", mc -> {
+			check(mc.player.getX() < -1_000_000.0, "still in near space at " + mc.player.position());
+			command(mc, "execute in minecraft:overworld run tp @s ~ 420 ~");
+			command(mc, "execute in minecraft:overworld run tp @s 40 420 40");
+			startY = Double.NaN;
+		}),
+		new Step(30, "over the ground", mc -> startY = mc.player.getY()),
+		new Step(20, "falling", mc -> {
+			check(mc.player.getY() < startY - 5.0, "fell from Y " + startY + " to " + mc.player.getY());
+			command(mc, "kill @s");
+		}),
+		new Step(100, "back after death at home", SpaceVisit::normalJump),
+		new Step(20, "landed", mc -> {
+			check(mc.player.onGround(), "on the ground at Y " + mc.player.getY());
+			command(mc, "execute in cubismspace:space run tp @s 0.5 100 0.5 0 0");
+		}),
+		new Step(60, "log out in space", mc -> {
+			in(mc, Space.LEVEL);
+			mc.stop();
+		})
+	);
+
+	private static final List<Step> AGAIN = List.of(
+		new Step(100, "after the restart", mc -> {
+			in(mc, Space.LEVEL);
+			check(Math.abs(mc.player.getY() - 100.0) < 0.1, "still at Y " + mc.player.getY());
+			mc.options.hideGui = true;
+			mc.player.setXRot(20.0F);
+		}),
+		new Step(10, "what was left behind", mc -> {
+			shot(mc, "c_after_restart");
+			command(mc, "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Pos");
+			command(mc, "kill @s");
+		}),
+		new Step(100, "back after death in space", mc -> {
+			in(mc, Level.OVERWORLD);
+			normalJump(mc);
+		}),
+		new Step(20, "landed", mc -> {
+			check(mc.player.onGround(), "on the ground at Y " + mc.player.getY());
+			mc.stop();
+		})
+	);
+
+	private static final List<Step> STEPS = "float".equals(VISIT) ? FLOAT : "again".equals(VISIT) ? AGAIN : LOOK;
+
 	private static int step;
 	private static int ticks;
 	private static int waited;
@@ -106,7 +201,7 @@ public final class SpaceVisit {
 
 	@SubscribeEvent
 	public static void onTick(ClientTickEvent.Post event) {
-		if (!ENABLED) {
+		if (VISIT == null) {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
@@ -137,6 +232,12 @@ public final class SpaceVisit {
 			LOGGER.info("VISIT {}", now.name());
 			now.action().run(minecraft);
 		}
+	}
+
+	/** The jump on the ground of someone with the normal gravity, who is down again in a second. */
+	private static void normalJump(Minecraft minecraft) {
+		check(minecraft.player.onGround() && minecraft.player.getGravity() == 0.08, "gravity " + minecraft.player.getGravity());
+		minecraft.player.jumpFromGround();
 	}
 
 	private static void command(Minecraft minecraft, String command) {

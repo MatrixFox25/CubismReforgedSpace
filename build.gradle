@@ -91,7 +91,7 @@ neoForge {
 			sourceSet = sourceSets.gametest
 			loadedMods = [mods.cubismspace, mods.cubismspace_test]
 			gameDirectory = project.file('run-visit')
-			systemProperty 'cubismspace.visit', 'true'
+			systemProperty 'cubismspace.visit', providers.gradleProperty('visit').getOrElse('look')
 			programArguments.addAll('--width', '1280', '--height', '720')
 			if (providers.gradleProperty('join').present) {
 				programArguments.addAll('--quickPlayMultiplayer', providers.gradleProperty('join').get())

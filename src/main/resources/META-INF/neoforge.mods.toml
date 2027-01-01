@@ -10,8 +10,11 @@ displayName = "Cubism Reforged: Space"
 displayURL = "https://github.com/MatrixFox25/CubismReforgedSpace"
 authors = "MatrixFox25"
 description = '''
-An add-on for the Cubism backport. Fly from your cube planet into space, and on to other planets. Work in progress: space is there, black and empty, and only a command leads to it.
+An add-on for the Cubism backport. Fly from your cube planet into space, and on to other planets. Work in progress: space is there, black, empty and without gravity, and only a command leads to it.
 '''
+
+[[mixins]]
+config = "cubismspace.mixins.json"
 
 [[dependencies.cubismspace]]
 modId = "neoforge"

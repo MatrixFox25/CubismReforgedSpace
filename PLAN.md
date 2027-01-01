@@ -117,16 +117,23 @@ Not checked: the memory and frame time of a client, and beds and respawn anchors
 Known: a storm at home dims the light in space, see trap 12 in
 [docs/cubism-integration.md](docs/cubism-integration.md). That is for milestone 4, with the sky.
 
-## Milestone 2: Weightlessness
+## Milestone 2: Weightlessness. Done, 2027-01-01, except for the pin of Cubism
 
 With change 5 of Cubism.
 
 Done when
-- [ ] A player, a mob, an item, an arrow and falling sand stay up in space. Each falls normally after going back.
-- [ ] After a restart in space, and after leaving it by command, by death and by logging out, no gravity change is left over.
-- [ ] A survival player floats for two minutes on a dedicated server with `allow-flight=false` and is not kicked, in space
-      **and in Cubism's near space**.
-- [ ] Below Y -576 nothing takes damage or disappears.
+- [x] A player, a mob, an item, an arrow and falling sand stay up in space. Each falls normally after going back.
+- [x] After a restart in space, and after leaving it by command, by death and by logging out, no gravity change is left over.
+      None is stored in the first place.
+- [x] A survival player floats for two minutes on a dedicated server with `allow-flight=false` and is not kicked, in space
+      **and in Cubism's near space**. The second needs Cubism's pull request 17, which the pinned commit does not have yet.
+- [x] Below Y -576 nothing takes damage or disappears.
+
+Found: on such a server, vanilla also kicks for a long fall. See milestone 3, and trap 2 in
+[docs/cubism-integration.md](docs/cubism-integration.md).
+
+Not checked: how it feels to play, boats and other vehicles that a player steers in space, and how long arrows that missed stay
+in a loaded chunk. Nothing removes them.
 
 ## Milestone 3: The round trip
 
@@ -137,6 +144,8 @@ Done when
 - [ ] Unit tests cover all cube sizes and all six faces, edges and corners: a player arrives at the same place relative to
       the planet, both ways.
 - [ ] From each of the six faces of a Tiny cube, a creative player flies up, arrives, and returns over the same face.
+- [ ] On a server with `allow-flight=false`, a survival player who falls home is not kicked. Vanilla kicks for any fall of more
+      than 80 ticks, about 160 blocks. Where to solve it, here or in Cubism, is open.
 - [ ] A survival player gets to space with an elytra and rockets, and the number of rockets is written down.
 - [ ] **The overworld unloads.** With `spawnChunkRadius` 0 and nobody left there, the number of loaded overworld chunks goes
       to zero, and stays there for ten minutes. With the default rule, only the spawn chunks stay. If Cubism holds chunks,

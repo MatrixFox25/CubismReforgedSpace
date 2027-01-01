@@ -1,6 +1,7 @@
 package dev.cubismspace;
 
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,6 +11,7 @@ public final class CubismSpace {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public CubismSpace() {
+		Weightlessness.register(NeoForge.EVENT_BUS);
 		LOGGER.info("Cubism Reforged: Space loaded");
 	}
 }

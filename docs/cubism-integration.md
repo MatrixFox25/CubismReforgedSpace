@@ -74,11 +74,11 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 1. **Vanilla drops the speed of a player.** `ServerPlayer.changeDimension` never reads the `speed` of the transition, and the
    teleport sets the client's speed to zero. Set it again after the transition and send it to the client. Other entities do
    keep it.
-2. **Kicked for floating.** With `allow-flight=false`, vanilla kicks a survival player who does not sink for 80 ticks, unless
-   the player's gravity attribute is zero. Cubism changes the movement in space but not that attribute, and nothing in it
-   handles this check. So a player in Cubism's space region may be kicked, also while falling toward a side or the down face,
-   as that is not down in storage. Elytra gliding is exempt. **Not tried in a game.** In the space dimension the add-on sets
-   the attribute, which avoids it.
+2. **Kicked for floating.** With `allow-flight=false`, vanilla kicks a survival player with no block around for 80 ticks,
+   unless the player has no gravity. **A plain fall counts too**: the check for sinking never works, so a fall of more than
+   about 160 blocks is a kick. A test player that fell 80 ticks was kicked. That matters for the way home, in milestone 3.
+   The count also goes on while there is no gravity, and then kicks the player in the first tick at home. So the add-on
+   and change 5 of Cubism both make the player count as not floating in space, which ends the count.
 3. **Game tests have no data dimensions.** `GameTestServer` builds its world from the preset with an empty dimension
    registry. A mixin in the test mod of this add-on (`src/gametest`) puts the space dimension in. Cubism turns the test world into a cube
    when the system property `cubism.gametest.cube` is `true`, and that code is in its normal jar.
@@ -89,8 +89,8 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 6. **Names.** Cubism treats a dimension type as a cube when its namespace is `cubism` and its path starts with
    `cube_overworld`. It treats noise settings as a cube by their id. Keep everything in the add-on's namespace.
 7. **The travel event can be cancelled.** `changeDimension` then returns null. Do not try again every tick.
-8. **Attribute changes stay on a player.** The same server player object goes on into the next dimension, so remove the
-   gravity change on every way out.
+8. **Attribute changes stay on a player.** The same server player object goes on into the next dimension. The add-on changes
+   no attribute: it answers 0 when an entity in space asks for its gravity.
 9. **The far plane of the camera is four times the render distance.** At 2 chunks that is 128 blocks, closer than the planet.
    The planet has to be drawn with its own projection.
 
@@ -139,7 +139,8 @@ Read this for trial C and milestone 9.
 | Change dimension | `changeDimension` with a `DimensionTransition` |
 | Own sky, no clouds, no weather | `RegisterDimensionSpecialEffectsEvent`, with `renderSky`, `renderClouds` and `renderSnowAndRain` of `IDimensionSpecialEffectsExtension` |
 | Another screen in place of the loading screen, if portals fail | `RegisterDimensionTransitionScreenEvent`, which takes a pair of dimensions |
-| Gravity of living things | `Attributes.GRAVITY`, with a transient modifier, from `EntityJoinLevelEvent` |
+| Gravity | No event. A mixin in `Entity.getGravity`, which all entities ask |
+| Jump and sneak in space | `MovementInputUpdateEvent` on the client |
 
 Outside a cube, Cubism's own sky code hands over to vanilla, which then calls the sky hook above. So a custom sky should work
 next to Cubism without a mixin.

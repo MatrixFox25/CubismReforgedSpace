@@ -234,10 +234,15 @@ than chunks of the overworld and a fifth of the tick time. The numbers are in [P
 Rules in it:
 
 - No gravity for players, mobs, items, arrows and falling blocks. No void damage. No elytra gliding.
-- Jump and sneak push a player up and down. Movement slows down on its own, as in normal air.
-- For living things, gravity uses the vanilla attribute, with a modifier that is not saved. That also keeps vanilla servers
-  from kicking a floating player. Other entities need one small mixin.
-- Do not use the "no gravity" flag of entities: it is saved with the entity and would stay after it leaves.
+- Jump and sneak push a player up and down, as strongly as in Cubism's near space. Movement slows down on its own, as in
+  normal air. That slows up and down much less than the other directions.
+- Sinking is not a fall, and does no damage.
+- Nothing about gravity is stored on an entity. A mixin answers 0 when an entity in space asks for its gravity. So nothing
+  can be left over after it leaves, dies or logs out. The "no gravity" flag is saved with the entity, and the gravity
+  attribute covers only living things.
+- Sand without a block under it stays a block. A falling block that comes in from elsewhere floats, and turns into an item
+  after 30 seconds, as in vanilla.
+- Servers do not kick a floating player.
 - Beds and respawn anchors do not work. Dying uses the normal respawn point.
 
 Coming back without a ship or an elytra is a real fall from hundreds of blocks and kills.
