@@ -224,20 +224,25 @@ the space dimension.
 | Build height | Y -512 to 511, with the middle of each planet at Y 0 | Room for stations beside a planet. Blocks cannot be placed far above or below it. Ships can fly there, and be built on the ground first |
 | Generator | Vanilla noise generator that makes only air | The flat generator reports a bottom of Y 0, which breaks height rules |
 | Biome | One of its own, with no mob spawns, no rain, no music at first | Nothing should spawn in the void |
-| Light | Sky light on, no ceiling | Blocks lit by the sun |
-| Time | Shared with the overworld | The day of a planet, and the places of all planets, go by it |
+| Light | Sky light on, no ceiling, the sun always at noon | Blocks lit by the sun, also when it is night at home |
+| Time | The clock is shared with the overworld | The day of a planet, and the places of all planets, go by it. Only the light does not |
 | World border | Its own, and not a copy of the overworld's | The regions are spread out |
 
-A column of 1024 blocks is 2.7 times as tall as the overworld's. If empty chunks cost too much (measured in milestone 1),
-lower it to Y -256 to 255.
+A column of 1024 blocks is 2.7 times as tall as the overworld's. Empty chunks are cheap enough for it: they take more memory
+than chunks of the overworld and a fifth of the tick time. The numbers are in [PLAN.md](PLAN.md), at milestone 1.
 
 Rules in it:
 
 - No gravity for players, mobs, items, arrows and falling blocks. No void damage. No elytra gliding.
-- Jump and sneak push a player up and down. Movement slows down on its own, as in normal air.
-- For living things, gravity uses the vanilla attribute, with a modifier that is not saved. That also keeps vanilla servers
-  from kicking a floating player. Other entities need one small mixin.
-- Do not use the "no gravity" flag of entities: it is saved with the entity and would stay after it leaves.
+- Jump and sneak push a player up and down, as strongly as in Cubism's near space. Movement slows down on its own, as in
+  normal air. That slows up and down much less than the other directions.
+- Sinking is not a fall, and does no damage.
+- Nothing about gravity is stored on an entity. A mixin answers 0 when an entity in space asks for its gravity. So nothing
+  can be left over after it leaves, dies or logs out. The "no gravity" flag is saved with the entity, and the gravity
+  attribute covers only living things.
+- Sand without a block under it stays a block. A falling block that comes in from elsewhere floats, and turns into an item
+  after 30 seconds, as in vanilla.
+- Servers do not kick a floating player.
 - Beds and respawn anchors do not work. Dying uses the normal respawn point.
 
 Coming back without a ship or an elytra is a real fall from hundreds of blocks and kills.

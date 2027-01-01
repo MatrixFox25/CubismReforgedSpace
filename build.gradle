@@ -16,6 +16,17 @@ tasks.withType(JavaCompile).configureEach {
 	it.options.encoding = 'UTF-8'
 }
 
+// The tests are a mod of their own, which only the runs below load.
+sourceSets {
+	gametest {
+		compileClasspath += main.output
+		runtimeClasspath += main.output
+	}
+}
+configurations {
+	gametestImplementation.extendsFrom implementation
+}
+
 dependencies {
 	// The mod project of the included build, see settings.gradle.
 	implementation 'dev.cubism:neoforge'
@@ -27,8 +38,21 @@ neoForge {
 		minecraftVersion = parchment_minecraft_version
 		mappingsVersion = parchment_version
 	}
+	addModdingDependenciesTo(sourceSets.gametest)
+
+	mods {
+		"cubismspace" {
+			sourceSet sourceSets.main
+		}
+		"cubismspace_test" {
+			sourceSet sourceSets.gametest
+		}
+	}
 
 	runs {
+		configureEach {
+			loadedMods = [mods.cubismspace]
+		}
 		client {
 			client()
 		}
@@ -52,13 +76,41 @@ neoForge {
 			systemProperty 'cubism.clienttest', 'true'
 			programArguments.addAll('--width', '1280', '--height', '720')
 		}
-	}
-
-	mods {
-		"cubismspace" {
-			sourceSet sourceSets.main
+		// Runs the game tests of src/gametest on a server whose world is a cube, and exits. No EULA file needed.
+		gameTestServer {
+			type = 'gameTestServer'
+			sourceSet = sourceSets.gametest
+			loadedMods = [mods.cubismspace, mods.cubismspace_test]
+			gameDirectory = project.file('run-gametest')
+			systemProperty 'neoforge.enabledGameTestNamespaces', 'cubismspace_test'
+			systemProperty 'cubism.gametest.cube', 'true'
+		}
+		// A scripted visit to space with screenshots, see SpaceVisit.
+		spaceVisit {
+			client()
+			sourceSet = sourceSets.gametest
+			loadedMods = [mods.cubismspace, mods.cubismspace_test]
+			gameDirectory = project.file('run-visit')
+			systemProperty 'cubismspace.visit', providers.gradleProperty('visit').getOrElse('look')
+			programArguments.addAll('--width', '1280', '--height', '720')
+			if (providers.gradleProperty('join').present) {
+				programArguments.addAll('--quickPlayMultiplayer', providers.gradleProperty('join').get())
+			} else if (providers.gradleProperty('world').present) {
+				programArguments.addAll('--quickPlaySingleplayer', providers.gradleProperty('world').get())
+			}
+		}
+		// Measures what players in space cost a server, see LoadMeasure.
+		measure {
+			server()
+			sourceSet = sourceSets.gametest
+			loadedMods = [mods.cubismspace, mods.cubismspace_test]
+			gameDirectory = project.file('run-measure')
+			systemProperty 'cubismspace.measure', 'true'
+			systemProperty 'cubismspace.measure.level', providers.gradleProperty('level').getOrElse('cubismspace:space')
+			jvmArgument '-Xmx4G'
 		}
 	}
+
 }
 
 def minecraft = minecraft_version.tokenize('.')
@@ -74,4 +126,12 @@ processResources {
 	filesMatching('META-INF/neoforge.mods.toml') {
 		expand metadata
 	}
+}
+
+// The server keeps its world, and the next run must not find what the last one left in it.
+tasks.register('deleteGameTestWorld', Delete) {
+	delete 'run-gametest/world'
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+	dependsOn 'deleteGameTestWorld'
 }

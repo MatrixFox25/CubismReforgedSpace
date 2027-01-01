@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `3da887e` |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `61fadf5` |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
@@ -88,27 +88,52 @@ Done when
 Not checked: Windows and macOS, and a server from NeoForge's installer. The server was the one of the development setup, with the
 built jar of the add-on in its `mods` folder.
 
-## Milestone 1: The dimension
+## Milestone 1: The dimension. Done, 2027-01-01
 
 Add the dimension type, biome, generator and dimension as data, with a plain black sky.
 
 Done when
-- [ ] A command teleports a player there and back, on a client and on a dedicated server.
-- [ ] A Cubism world made **before** the add-on was installed has the dimension too.
-- [ ] No mobs spawn and it does not rain. Blocks can be placed at Y -512 and Y 511.
-- [ ] Memory and tick time with 5 players spread out in space are written down, next to the same in the overworld. This
+- [x] A command teleports a player there and back, on a client and on a dedicated server.
+- [x] A Cubism world made **before** the add-on was installed has the dimension too, on both.
+- [x] No mobs spawn and it does not rain. Blocks can be placed at Y -512 and Y 511.
+- [x] Memory and tick time with 5 players spread out in space are written down, next to the same in the overworld. This
       decides whether the build height stays.
 
-## Milestone 2: Weightlessness
+**The build height stays.** Space costs more memory than the overworld and much less time. Half the height would save 250 MB
+with five players far apart, and no time.
+
+| Five players, view distance 10, no two near each other | Chunks | Memory for them | Tick time | Mobs after 1,200 ticks at night |
+|---|---|---|---|---|
+| Space, Y -512 to 511 | 11,045 | 601 MB | 4.2 ms | 0 |
+| Space, Y -256 to 255 | 11,045 | 351 MB | 4.3 ms | 0 |
+| Overworld, a cube of 48 chunks, loaded from disk | 11,132 | 270 MB | 21 to 22 ms | 491 to 495 |
+
+This is the server alone, without clients, on a machine with 4 cores (`./gradlew runMeasure`). The first and second row are
+one run each, the third is two. An earlier run of space at full height used 668 MB. Overworld chunks use more when they are
+new: 583 MB in one run.
+
+Not checked: the memory and frame time of a client, and beds and respawn anchors in space.
+
+Known: a storm at home dims the light in space, see trap 12 in
+[docs/cubism-integration.md](docs/cubism-integration.md). That is for milestone 4, with the sky.
+
+## Milestone 2: Weightlessness. Done, 2027-01-01, except for the pin of Cubism
 
 With change 5 of Cubism.
 
 Done when
-- [ ] A player, a mob, an item, an arrow and falling sand stay up in space. Each falls normally after going back.
-- [ ] After a restart in space, and after leaving it by command, by death and by logging out, no gravity change is left over.
-- [ ] A survival player floats for two minutes on a dedicated server with `allow-flight=false` and is not kicked, in space
-      **and in Cubism's near space**.
-- [ ] Below Y -576 nothing takes damage or disappears.
+- [x] A player, a mob, an item, an arrow and falling sand stay up in space. Each falls normally after going back.
+- [x] After a restart in space, and after leaving it by command, by death and by logging out, no gravity change is left over.
+      None is stored in the first place.
+- [x] A survival player floats for two minutes on a dedicated server with `allow-flight=false` and is not kicked, in space
+      **and in Cubism's near space**. The second needs Cubism's pull request 17, which the pinned commit does not have yet.
+- [x] Below Y -576 nothing takes damage or disappears.
+
+Found: on such a server, vanilla also kicks for a long fall. See milestone 3, and trap 2 in
+[docs/cubism-integration.md](docs/cubism-integration.md).
+
+Not checked: how it feels to play, boats and other vehicles that a player steers in space, and how long arrows that missed stay
+in a loaded chunk. Nothing removes them.
 
 ## Milestone 3: The round trip
 
@@ -119,6 +144,8 @@ Done when
 - [ ] Unit tests cover all cube sizes and all six faces, edges and corners: a player arrives at the same place relative to
       the planet, both ways.
 - [ ] From each of the six faces of a Tiny cube, a creative player flies up, arrives, and returns over the same face.
+- [ ] On a server with `allow-flight=false`, a survival player who falls home is not kicked. Vanilla kicks for any fall of more
+      than 80 ticks, about 160 blocks. Where to solve it, here or in Cubism, is open.
 - [ ] A survival player gets to space with an elytra and rockets, and the number of rockets is written down.
 - [ ] **The overworld unloads.** With `spawnChunkRadius` 0 and nobody left there, the number of loaded overworld chunks goes
       to zero, and stays there for ten minutes. With the default rule, only the spawn chunks stay. If Cubism holds chunks,
@@ -139,6 +166,7 @@ Done when
 - [ ] Cubism's near space shows the same picture. Screenshots just before and just after the exit, over the up, east and down
       faces, show the planet at the same size, place and side, with the same detail.
 - [ ] The day side of the planet agrees with the time on the ground at four times of day.
+- [ ] A storm at home does not dim the light in space.
 - [ ] Blocks in front of the planet cover it. What happens to blocks behind it is written down.
 - [ ] Changing worlds, reloading resources and leaving the game while in space leave no errors in the log.
 
@@ -308,8 +336,7 @@ Still open. Work can start without answers.
 ## Changes to Cubism
 
 The user agreed to changes in their Cubism repository. Each is its own pull request there, and the user says when to start.
-The ship support is merged there since its pull requests 11 and 13, but the pinned commit is older. **Move the pin before
-milestone 6**, which builds on it.
+The ship support that milestone 6 builds on is in the pinned commit.
 
 | # | Change | For |
 |---|---|---|
@@ -322,10 +349,6 @@ milestone 6**, which builds on it.
 | 7 | Local time for every cube with a sky. Now it goes by the name of the overworld's dimension type. Cubism's sky needs it, and with it the view of the planet from near space | Milestone 9 |
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
-
-Found in milestone 0, and fixed in Cubism's pull request 15: Cubism does not compile where `CI=true` is set, as on GitHub. Its `TerrainTests` uses
-the constructors of `ShiftA` and `ShiftedNoise`, and `accesstransformer.cfg` opens only the classes. One more line for each
-constructor fixes it. Until the pin has that, the CI of this repository sets `CI` to `false`.
 
 Useful later: a small public API, and published builds.
 

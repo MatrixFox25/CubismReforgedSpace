@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "dev.cubismspace.test.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"GameTestServerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
