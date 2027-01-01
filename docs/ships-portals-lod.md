@@ -8,7 +8,7 @@ the sections "Trial A" and "Trial B".
 | Sable, the library that moves the ships of Create Aeronautics | 2.0.7, tag `mc1.21.1-2.0.7-neoforge` | PolyForm Shield 1.0.0 |
 | Immersive Portals Revamped, from `github.com/dns54/immersive-portals-revamped` | 2.10.6, commit `f528bc4` (2026-12-15) | PolyForm Shield 1.0.0, with Apache-2.0 parts |
 | Distant Horizons | 3.5.0 | LGPL-3.0 |
-| Ship support of Cubism | Branch `claude/affectionate-cannon-43fehg`, commit `c27683c`. Not merged | MIT |
+| Ship support of Cubism | Branch `claude/affectionate-cannon-43fehg`, read at commit `c27683c`. Merged since then | MIT |
 
 Revamped is on CurseForge as `immersive-portals-aeronautics`. PolyForm Shield allows modpacks and add-ons, but not a
 competing copy. So both are mods that players install, and **none of their code may go into this repository**, which is MIT.

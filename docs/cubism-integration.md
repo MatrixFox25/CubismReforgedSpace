@@ -17,7 +17,7 @@ What was run: `./gradlew build` of Cubism at that commit passes, with its 9 unit
 |---|---|
 | `main` | The original mod for Minecraft **26.3**. Not usable here |
 | `neoforge-1.21.1` | The backport, a test build in progress. **This is the base** |
-| `claude/affectionate-cannon-43fehg` | Create, Sable and Aeronautics support, not merged. **Needed from milestone 6 on.** See [ships-portals-lod.md](ships-portals-lod.md) |
+| `claude/affectionate-cannon-43fehg` | Create, Sable and Aeronautics support. Merged into `neoforge-1.21.1` after the pinned commit. **Needed from milestone 6 on.** See [ships-portals-lod.md](ships-portals-lod.md) |
 | `claude/lucid-archimedes-f7syjx` | Xaero's maps, Sound Physics and voice chat, one commit ahead, not merged |
 
 ## Cubism's space region

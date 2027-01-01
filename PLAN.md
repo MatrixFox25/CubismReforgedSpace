@@ -10,7 +10,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
 | Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `3da887e` |
 | Mod id | `cubismspace` |
-| Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship branch does not work with 2.0.6 |
+| Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
 | Ad Astra, from milestone 9 on | 1.16.26 for NeoForge 1.21.1, with Resourceful Lib, Resourceful Config and Common Storage Lib |
 
@@ -67,22 +67,26 @@ are left for milestone 9, as planned. See "Trial C" in [docs/ad-astra-integratio
 
 **If C fails:** cubes made by the add-on from Ad Astra's blocks, or flat planets with a cube only in the sky.
 
-## Milestone 0: Skeleton
+## Milestone 0: Skeleton. Done, 2027-01-01
 
 Build an empty mod that loads next to Cubism.
 
 1. Set up the build with the versions above.
-2. Get Cubism as a dependency. It is not published anywhere, so the build makes it from the pinned commit. Suggested: a local
-   checkout for development, and a second checkout at the pinned commit in CI. Never commit a Cubism jar.
+2. Get Cubism as a dependency. It is not published anywhere, so the build fetches the pinned commit and builds it as a part
+   of its own build (`settings.gradle`). A local checkout can take its place. Never commit a Cubism jar.
 3. Declare Cubism as required on both sides, loaded before the add-on. Check that the version range accepts its version text,
    `0.5.2+1.21.1-dev`.
 4. Add CI that builds the mod.
 
 Done when
-- [ ] A clean checkout builds with one documented command.
-- [ ] A client and a dedicated server start with both mods in the mod list.
-- [ ] Without Cubism, the game shows a clear message about the missing mod.
-- [ ] A new Cubism world opens as it does without the add-on.
+- [x] A clean checkout builds with one documented command.
+- [x] A client and a dedicated server start with both mods. A client joined that server and walked over an edge.
+- [x] Without Cubism, the game shows a clear message about the missing mod. So it does with a Cubism that is too old.
+- [x] A new Cubism world opens as it does without the add-on. On a cube of 16 chunks, 399 to 444 of 1,944 chunks differ with
+      and without it. That is the game's own randomness: two runs of Cubism alone differ in 450.
+
+Not checked: Windows and macOS, and a server from NeoForge's installer. The server was the one of the development setup, with the
+built jar of the add-on in its `mods` folder.
 
 ## Milestone 1: The dimension
 
@@ -157,7 +161,7 @@ Done when
 
 ## Milestone 6: Ships
 
-The ship branch and change 4 of Cubism, the physics data for the overworld and for space, and ships through the portals.
+The ship support and change 4 of Cubism, the physics data for the overworld and for space, and ships through the portals.
 
 Done when
 - [ ] A propeller airship, a balloon and a levitite ship, built by hand, each try to get from the ground to space and back.
@@ -269,6 +273,7 @@ Decided by the user, 2026-12-31:
 | Do propellers work in space? | Yes, with about a quarter of their push at the ground |
 | Does a deck pull its crew down in space? | Yes |
 | Start with the trials? | Yes, after the design is in a pull request |
+| How large is the Moon? | 24 chunks. With 16, the seed of trial C had no village there |
 
 Immersive Portals Revamped follows from the first answer. DESIGN.md says why.
 
@@ -278,7 +283,6 @@ Still open. Work can start without answers.
 |---|---|---|---|
 | 6 | With Ad Astra, should space hurt a player without a space suit? | Yes, as in Ad Astra's orbits | Milestone 10 |
 | 8 | Are the places and the cruise factor in DESIGN.md right? | Yes, tune later | Milestone 7 |
-| 10 | Should the Moon have 24 chunks and not 16? With the seed of trial C, a Moon of 16 had no village and one of 24 had three. It cannot change later in a world | 24 | Milestone 9 |
 | 9 | Should rockets still matter, when ships can fly to space? | They are the quick early way for one player | Milestone 12 |
 
 ## Main risks
@@ -304,7 +308,8 @@ Still open. Work can start without answers.
 ## Changes to Cubism
 
 The user agreed to changes in their Cubism repository. Each is its own pull request there, and the user says when to start.
-**First, the ship branch `claude/affectionate-cannon-43fehg` has to be merged**, as milestone 6 builds on it.
+The ship support is merged there since its pull requests 11 and 13, but the pinned commit is older. **Move the pin before
+milestone 6**, which builds on it.
 
 | # | Change | For |
 |---|---|---|
@@ -317,6 +322,10 @@ The user agreed to changes in their Cubism repository. Each is its own pull requ
 | 7 | Local time for every cube with a sky. Now it goes by the name of the overworld's dimension type. Cubism's sky needs it, and with it the view of the planet from near space | Milestone 9 |
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
+
+Found in milestone 0, and fixed in Cubism's pull request 15: Cubism does not compile where `CI=true` is set, as on GitHub. Its `TerrainTests` uses
+the constructors of `ShiftA` and `ShiftedNoise`, and `accesstransformer.cfg` opens only the classes. One more line for each
+constructor fixes it. Until the pin has that, the CI of this repository sets `CI` to `false`.
 
 Useful later: a small public API, and published builds.
 

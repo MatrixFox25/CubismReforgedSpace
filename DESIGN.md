@@ -272,7 +272,7 @@ Distances are in true blocks. In open space they are ten times smaller.
 | Mercury | 24 chunks, 384 blocks | 723 | 6,000 | 1 hour |
 | Venus | 48 chunks, 768 blocks | 864 | 12,000 | 2 hours |
 | Home | as chosen for the world | see above | 22,000 | 4 hours |
-| Moon | 16 chunks, 256 blocks | 676 | 5,000 from home | 1 hour, around home |
+| Moon | 24 chunks, 384 blocks | 723 | 5,000 from home | 1 hour, around home |
 | Mars | 32 chunks, 512 blocks | 770 | 32,000 | 7 hours |
 | Glacio | 48 chunks, 768 blocks | 864 | 60,000 | 14 hours |
 
