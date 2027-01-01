@@ -67,22 +67,26 @@ are left for milestone 9, as planned. See "Trial C" in [docs/ad-astra-integratio
 
 **If C fails:** cubes made by the add-on from Ad Astra's blocks, or flat planets with a cube only in the sky.
 
-## Milestone 0: Skeleton
+## Milestone 0: Skeleton. Done, 2027-01-01
 
 Build an empty mod that loads next to Cubism.
 
 1. Set up the build with the versions above.
-2. Get Cubism as a dependency. It is not published anywhere, so the build makes it from the pinned commit. Suggested: a local
-   checkout for development, and a second checkout at the pinned commit in CI. Never commit a Cubism jar.
+2. Get Cubism as a dependency. It is not published anywhere, so the build fetches the pinned commit and builds it as a part
+   of its own build (`settings.gradle`). A local checkout can take its place. Never commit a Cubism jar.
 3. Declare Cubism as required on both sides, loaded before the add-on. Check that the version range accepts its version text,
    `0.5.2+1.21.1-dev`.
 4. Add CI that builds the mod.
 
 Done when
-- [ ] A clean checkout builds with one documented command.
-- [ ] A client and a dedicated server start with both mods in the mod list.
-- [ ] Without Cubism, the game shows a clear message about the missing mod.
-- [ ] A new Cubism world opens as it does without the add-on.
+- [x] A clean checkout builds with one documented command.
+- [x] A client and a dedicated server start with both mods. A client joined that server and walked over an edge.
+- [x] Without Cubism, the game shows a clear message about the missing mod. So it does with a Cubism that is too old.
+- [x] A new Cubism world opens as it does without the add-on. On a cube of 16 chunks, 399 to 444 of 1,944 chunks differ with
+      and without it. That is the game's own randomness: two runs of Cubism alone differ in 450.
+
+Not checked: Windows and macOS, and a server from NeoForge's installer. The server was the one of the development setup, with the
+built jar of the add-on in its `mods` folder.
 
 ## Milestone 1: The dimension
 

@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/MatrixFox25/CubismReforgedSpace/issues"
+
+[[mods]]
+modId = "cubismspace"
+version = "${version}"
+displayName = "Cubism Reforged: Space"
+displayURL = "https://github.com/MatrixFox25/CubismReforgedSpace"
+authors = "MatrixFox25"
+description = '''
+An add-on for the Cubism backport. Fly from your cube planet into space, and on to other planets. Work in progress: it does nothing yet.
+'''
+
+[[dependencies.cubismspace]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.cubismspace]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},${next_minecraft_version})"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.cubismspace]]
+modId = "cubism"
+type = "required"
+versionRange = "[${cubism_version},)"
+ordering = "AFTER"
+side = "BOTH"

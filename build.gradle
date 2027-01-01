@@ -1,0 +1,77 @@
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+base {
+	archivesName = 'cubismspace'
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+dependencies {
+	// The mod project of the included build, see settings.gradle.
+	implementation 'dev.cubism:neoforge'
+}
+
+neoForge {
+	version = neoforge_version
+	parchment {
+		minecraftVersion = parchment_minecraft_version
+		mappingsVersion = parchment_version
+	}
+
+	runs {
+		client {
+			client()
+		}
+		server {
+			server()
+			gameDirectory = project.file('run-server')
+		}
+		// The checks that Cubism has for itself, run here to see that a Cubism world is the same with the add-on. Cubism
+		// starts them by these properties.
+		//
+		// Generates a whole cube in run-verify, checks it, and writes a hash of each chunk to verify-hashes.txt.
+		verifyWorld {
+			server()
+			gameDirectory = project.file('run-verify')
+			systemProperty 'cubism.verify', 'true'
+		}
+		// Walks a client over an edge of a new cube world and saves screenshots in run-clienttest.
+		clientTest {
+			client()
+			gameDirectory = project.file('run-clienttest')
+			systemProperty 'cubism.clienttest', 'true'
+			programArguments.addAll('--width', '1280', '--height', '720')
+		}
+	}
+
+	mods {
+		"cubismspace" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+def minecraft = minecraft_version.tokenize('.')
+def metadata = [
+	version: project.version,
+	minecraft_version: minecraft_version,
+	next_minecraft_version: "${minecraft[0]}.${minecraft[1]}.${minecraft[2].toInteger() + 1}".toString(),
+	neoforge_version: neoforge_version,
+	cubism_version: cubism_version,
+]
+processResources {
+	inputs.properties metadata
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand metadata
+	}
+}

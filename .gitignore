@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+build/
+*.class
+
+# Cubism, fetched by settings.gradle
+.cubism/
+
+# Game folders of the runs
+run/
+run-*/
+logs/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/

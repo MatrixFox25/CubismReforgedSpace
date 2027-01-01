@@ -4,8 +4,8 @@ CubismReforgedSpace is an add-on mod for the Cubism backport on **Minecraft 1.21
 leave the overworld cube planet, enter a space dimension without a loading screen, and later fly to the planets of the mod Ad
 Astra, which become cubes too.
 
-**Status: planning. There is no code yet. The user approved the trials in PLAN.md, as throwaway code that is not merged. All
-three are done. Do not write other code until the user asks for a milestone.**
+**Status: milestone 0 is done: an empty mod that loads next to Cubism. The three trials in PLAN.md are done too, as throwaway
+code that is not in this repository. Do not start a milestone until the user asks for it.**
 
 ## Read first
 
@@ -20,6 +20,7 @@ three are done. Do not write other code until the user asks for a milestone.**
 
 ## The Cubism repository
 
+- The build fetches it into `.cubism`, see README.md. Read it there, and do not edit that copy.
 - It is `MatrixFox25/Cubism-1.21.1-Neoforge`. Use the branch **`neoforge-1.21.1`** at the commit that PLAN.md names. Its
   `main` branch is for Minecraft 26.3 and has other APIs.
 - The user agreed to the changes listed in PLAN.md. Make them only when the user asks for the milestone or trial that needs
@@ -67,4 +68,5 @@ three are done. Do not write other code until the user asks for a milestone.**
 - Commit messages are plain sentences that tell what changed and why.
 - Write documents in short, simple sentences.
 - If a change makes a statement in a document wrong, correct it in the same commit.
-- When you move the pinned Cubism commit, do only that in the commit, and check `docs/cubism-integration.md` again.
+- When you move the pinned Cubism commit, do only that in the commit, and check `docs/cubism-integration.md` again. The commit
+  is named in `gradle.properties` and in PLAN.md.
