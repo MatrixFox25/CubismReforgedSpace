@@ -2,14 +2,14 @@
 
 Facts about Cubism and Minecraft that the design depends on. Read this before you touch the Cubism link or the travel code.
 
-- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `61fadf5` (2026-12-31). Paths
+- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `e571b2a` (2027-01-01). Paths
   below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
 - **Minecraft:** the sources of 1.21.1 with NeoForge 21.1.268, as the Gradle task `createMinecraftArtifacts` makes them.
 
 Everything here was **read in the code, not seen in a running game**, unless it says so. When the pinned commit changes,
 check this file again.
 
-What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 43 game tests.
+What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 46 game tests.
 
 ## Which branch
 
@@ -18,7 +18,7 @@ What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 43 ga
 | `main` | The original mod for Minecraft **26.3**. Not usable here |
 | `neoforge-1.21.1` | The backport, a test build in progress. **This is the base** |
 
-Create, Sable, Aeronautics, Xaero's maps, Sound Physics and Simple Voice Chat are supported there. For the ships, see
+Create, Sable, Aeronautics, Xaero's maps, Sound Physics, Simple Voice Chat and The Lost Cities are supported there. For the ships, see
 [ships-portals-lod.md](ships-portals-lod.md).
 
 ## Cubism's space region

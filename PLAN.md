@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `61fadf5` |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `e571b2a` |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
@@ -117,7 +117,7 @@ Not checked: the memory and frame time of a client, and beds and respawn anchors
 Known: a storm at home dims the light in space, see trap 12 in
 [docs/cubism-integration.md](docs/cubism-integration.md). That is for milestone 4, with the sky.
 
-## Milestone 2: Weightlessness. Done, 2027-01-01, except for the pin of Cubism
+## Milestone 2: Weightlessness. Done, 2027-01-01
 
 With change 5 of Cubism.
 
@@ -126,7 +126,7 @@ Done when
 - [x] After a restart in space, and after leaving it by command, by death and by logging out, no gravity change is left over.
       None is stored in the first place.
 - [x] A survival player floats for two minutes on a dedicated server with `allow-flight=false` and is not kicked, in space
-      **and in Cubism's near space**. The second needs Cubism's pull request 17, which the pinned commit does not have yet.
+      **and in Cubism's near space**.
 - [x] Below Y -576 nothing takes damage or disappears.
 
 Found: on such a server, vanilla also kicks for a long fall. See milestone 3, and trap 2 in
