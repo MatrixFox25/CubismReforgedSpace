@@ -2,14 +2,14 @@
 
 Facts about Cubism and Minecraft that the design depends on. Read this before you touch the Cubism link or the travel code.
 
-- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `ab26a5f` (2027-01-01). Paths
-  below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
+- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1` of 2027-01-01 with pull requests 21
+  and 22 on top, commit `eb0c62f`. Paths below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
 - **Minecraft:** the sources of 1.21.1 with NeoForge 21.1.268, as the Gradle task `createMinecraftArtifacts` makes them.
 
 Everything here was **read in the code, not seen in a running game**, unless it says so. When the pinned commit changes,
 check this file again.
 
-What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 47 game tests.
+What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 49 game tests.
 
 ## Which branch
 
@@ -62,7 +62,8 @@ None of this is a promised API. All of it is `public` today.
 
 What the add-on **cannot** use:
 
-- `CubeSky` and `PlanetView` draw only while the current level is a cube, and the planet mesh is not public.
+- `CubeSky` and `PlanetView` draw only while the current level is a cube, and the planet mesh is not public. But an add-on can
+  draw the planet there in their place, with `CubeSky.setSpaceView` (pull request 22).
 - Cubism keeps the planet map on the client in a private field. The add-on has to send its own copy. It is at most 331,776
   bytes, and the limit for one packet to the client is 1,048,576.
 
@@ -115,10 +116,9 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 16. **A player at rest just inside a portal hovers.** The pull starts from zero there, and vanilla sets a speed under 0.003
     to zero each tick. So a player without speed does not start to fall within about the first 11 blocks. Sneak ends it. This
     happens when the server lags as the player arrives: it takes the movement back ("moved too quickly"), which stops the player.
-17. **The map has black land on a dedicated server.** `PlanetMap` asks a biome for the color of its grass, which comes from a
-    texture that only a client loads. A server gets 0, and keeps the map like that in the world. Singleplayer is right.
-    Cubism's pull request 21 fills the color table of the server. It is not in the pinned commit yet. The add-on needs it too,
-    for the grass of saved chunks.
+17. **Only a client knows the color of grass.** It comes from a texture, so a dedicated server got 0, and the land of the map
+    was black. Cubism's pull request 21 fills the color table of the server with a formula. The add-on needs that too, for the
+    grass of saved chunks.
 18. **A chunk that is not there yet counts as plains.** So the rain of the overworld fell in space for a moment after each
     arrival, though the biome of space has none. The add-on turns off the weather there by itself.
 19. **Coordinates of a command in near space count from the center of the planet**, as in `tp @s 0 2000 0`. But `facing 0 0 0`
