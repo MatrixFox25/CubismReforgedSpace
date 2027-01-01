@@ -322,10 +322,6 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
 
-Found in milestone 0, and fixed in Cubism's pull request 15: Cubism does not compile where `CI=true` is set, as on GitHub. Its `TerrainTests` uses
-the constructors of `ShiftA` and `ShiftedNoise`, and `accesstransformer.cfg` opens only the classes. One more line for each
-constructor fixes it. Until the pin has that, the CI of this repository sets `CI` to `false`.
-
 Useful later: a small public API, and published builds.
 
 ## Later
