@@ -1,3 +1,6 @@
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
 pluginManagement {
 	repositories {
 		maven {
@@ -11,6 +14,45 @@ pluginManagement {
 
 rootProject.name = 'cubismspace'
 
+// Gradle asks this again before it uses its configuration cache. So it is one step that does nothing when the checkout is there:
+// with a step for each git command, the build after a fetch failed in a folder that was gone.
+abstract class FetchedCubism implements ValueSource<String, Parameters> {
+	interface Parameters extends ValueSourceParameters {
+		Property<String> getCommit()
+		Property<String> getRepository()
+		Property<File> getFolder()
+	}
+
+	@Inject
+	abstract ExecOperations getExecOperations()
+
+	@Override
+	String obtain() {
+		def commit = parameters.commit.get()
+		def checkout = new File(parameters.folder.get(), commit)
+		if (!checkout.directory) {
+			// Under another name until it is complete, so that a fetch that was cut off is not taken for a checkout.
+			def partial = new File(parameters.folder.get(), "partial-${commit}")
+			partial.deleteDir()
+			partial.mkdirs()
+			def git = { String... arguments ->
+				execOperations.exec { spec ->
+					spec.workingDir = partial
+					spec.commandLine(['git', *arguments])
+				}
+			}
+			println "Fetching Cubism at ${commit}"
+			git('init', '--quiet')
+			git('fetch', '--quiet', '--depth', '1', parameters.repository.get(), commit)
+			git('checkout', '--quiet', commit)
+			if (!partial.renameTo(checkout)) {
+				throw new GradleException("Could not rename ${partial} to ${checkout}")
+			}
+		}
+		return checkout.path
+	}
+}
+
 // Cubism is not published anywhere, so it is built from source as a part of this build.
 def ownCheckout = providers.gradleProperty('cubism_dir')
 def cubism
@@ -21,26 +63,11 @@ if (ownCheckout.present) {
 	}
 } else {
 	def commit = providers.gradleProperty('cubism_commit').get()
-	cubism = new File(rootDir, ".cubism/${commit}")
-	if (!cubism.directory) {
-		// Under another name until it is complete, so that a fetch that was cut off is not taken for a checkout.
-		def partial = new File(rootDir, ".cubism/partial-${commit}")
-		partial.deleteDir()
-		partial.mkdirs()
-		def git = { String... arguments ->
-			providers.exec {
-				workingDir = partial
-				commandLine(['git', *arguments])
-			}.result.get()
-		}
-		println "Fetching Cubism at ${commit}"
-		git('init', '--quiet')
-		git('fetch', '--quiet', '--depth', '1', providers.gradleProperty('cubism_repository').get(), commit)
-		git('checkout', '--quiet', commit)
-		if (!partial.renameTo(cubism)) {
-			throw new GradleException("Could not rename ${partial} to ${cubism}")
-		}
-	}
+	cubism = new File(providers.of(FetchedCubism) {
+		parameters.commit = commit
+		parameters.repository = providers.gradleProperty('cubism_repository')
+		parameters.folder = new File(rootDir, '.cubism')
+	}.get())
 }
 includeBuild(cubism) {
 	name = 'cubism'
