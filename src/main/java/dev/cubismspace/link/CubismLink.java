@@ -1,11 +1,19 @@
 package dev.cubismspace.link;
 
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.time.CubeTime;
+import dev.cubism.worldgen.PlanetMap;
 import dev.cubismspace.geometry.PortalCube;
+import dev.cubismspace.geometry.Surface;
+import java.nio.ByteBuffer;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
 
 /** What this mod asks Cubism. No other class names a class of Cubism. */
 public final class CubismLink {
@@ -22,6 +30,20 @@ public final class CubismLink {
 		return layout.hasSpace() && layout.radius <= PortalCube.MAX_PLANET_HALF ? new Planet(layout) : null;
 	}
 
+	/** The direction from the planet to the sun, in the axes of the up face, at a time of the clock of the level. */
+	public static Vector3f sunDirection(double ticks) {
+		double[] sun = CubeTime.sunDirection(ticks);
+		return new Vector3f((float) sun[0], (float) sun[1], (float) sun[2]);
+	}
+
+	/** The turn from the sky of vanilla, where the sun is at +Y, to the axes of the up face, as Cubism turns its stars. */
+	public static Matrix3f skyTurn(double ticks) {
+		Vector3f sun = sunDirection(ticks);
+		// The sun goes around this axis. Cubism keeps it to itself, but two directions a quarter of a day apart give it.
+		Vector3f axis = sunDirection(0.0).cross(sunDirection(CubeTime.DAY_TICKS / 4.0)).normalize();
+		return new Matrix3f(sun.cross(axis, new Vector3f()), sun, axis);
+	}
+
 	/** A planet with its portals. Positions "from the center" have the axes of the up face, as the space dimension has. */
 	public static final class Planet {
 		private final SeamLayout layout;
@@ -34,6 +56,33 @@ public final class CubismLink {
 
 		public PortalCube portals() {
 			return this.portals;
+		}
+
+		/** Half the width of the planet. */
+		public int half() {
+			return this.layout.radius;
+		}
+
+		/**
+		 * The ground that the generator of this level makes, coarse. Cubism makes it once for each world, in the background, and
+		 * that can take minutes: never wait for it.
+		 */
+		public CompletableFuture<Surface> generatedSurface(ServerLevel level) {
+			return PlanetMap.of(level).thenApply(this::surface);
+		}
+
+		private Surface surface(byte[] map) {
+			double[] borders = PlanetMap.bounds(this.layout);
+			int all = map.length / PlanetMap.BYTES_PER_CELL;
+			short[] heights = new short[all];
+			int[] colors = new int[all];
+			ByteBuffer in = ByteBuffer.wrap(map);
+			for (int k = 0; k < all; k++) {
+				heights[k] = in.getShort();
+				// The color and the byte after it, which tells whether the biome is cold.
+				colors[k] = in.getInt() >>> 8;
+			}
+			return new Surface(this.layout.radius, borders, heights, colors);
 		}
 
 		/** The position from the center of a position in the near space of the planet, or null for one over a face. */

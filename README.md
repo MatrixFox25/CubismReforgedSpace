@@ -9,7 +9,7 @@ The planets move around the sun. A planet that nobody is on is unloaded and stil
 
 **Status: work in progress. The space dimension is there, black, empty and without gravity. To get there, fly up from your
 planet, 723 blocks over the ground on a Tiny cube. To get home, fly back toward the middle, or along the way you came.** There
-is a loading screen at the crossing for now, and the planet does not show from space yet. Jump and sneak move you up and down
+is a loading screen at the crossing for now. The planet shows from space, coarse and as the world was generated. Jump and sneak move you up and down
 in space.
 
 ## Building
