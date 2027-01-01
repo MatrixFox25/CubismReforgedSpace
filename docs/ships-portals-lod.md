@@ -176,8 +176,16 @@ old positions.
 | What a data point holds | Bottom and top Y, block, biome, light |
 | Find the level | `IDhApiWorldProxy.getAllLoadedLevelWrappers` |
 
-- **To check first in milestone 4:** that the server can read the data of a dimension without players, and that reading does
-  not make Distant Horizons generate or load anything.
+- **Reading loads and makes nothing.** The server can read a dimension without players. It only looks into the database of
+  Distant Horizons, and a place that is not there gives an empty answer. Read in its sources, and seen: the number of loaded
+  chunks stayed the same.
+- Its API always answers in single blocks, whatever detail is asked for. So one slow walk over the whole planet reads it, on a
+  thread of its own, while somebody looks at the planet. It takes only chunks that the add-on did not note itself. For a Tiny
+  cube this took 30 seconds on a busy machine with four cores, and grows with the area.
+- Where both sources knew a place, all 9,984 columns had the same height and color.
+- Plants in water cut the water of a column into more than one data point.
+- It draws its own LoDs in the space dimension too, so what players build in space shows from afar. Not tested with more than
+  an old platform of the tests.
 - On a dedicated server, this needs Distant Horizons on the server.
 - With its default radius it does not hold all six faces of a cube wider than 48 chunks (`docs/phase10-compat.md` in Cubism).
   The tiles from Cubism's map fill the rest.

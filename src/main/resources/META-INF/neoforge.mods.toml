@@ -36,3 +36,10 @@ type = "required"
 versionRange = "[${cubism_version},)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.cubismspace]]
+modId = "distanthorizons"
+type = "optional"
+versionRange = "[3.5.0,4)"
+ordering = "NONE"
+side = "BOTH"

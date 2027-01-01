@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import net.minecraft.Util;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,24 +26,29 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ChunkDataEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * The server's side of the picture of the planet. It notes the top of each chunk of the overworld when the game saves or
- * unloads it, keeps that beside the world, and sends players in space what they ask for. Only the server thread uses the
- * fields, and only {@link #worker} uses the store.
+ * unloads it, keeps that beside the world, and sends players in space or high over the planet what they ask for. Only the
+ * server thread uses the fields, and only {@link #worker} uses the store.
  */
 public final class PictureServer {
 	private static final String VERSION = "1";
 	/** More tiles than this one player cannot wait for. */
 	private static final int MOST_WAITING = 4 * TileRequest.MOST;
+
+	/** Distant Horizons goes on learning about the planet. */
+	private static final long SWEEP_AGAIN = 300_000;
 
 	private static @Nullable PictureServer current;
 
@@ -57,6 +63,8 @@ public final class PictureServer {
 	/** The players who have the coarse ground or get it once it is made, and how many tiles each waits for. */
 	private final Map<UUID, Integer> viewers = new HashMap<>();
 	private @Nullable ChunkAccess unloaded;
+	private @Nullable DistantSweep sweep;
+	private long nextSweep;
 
 	private PictureServer(MinecraftServer server, CubismLink.Planet planet) {
 		this.planet = planet;
@@ -96,6 +104,13 @@ public final class PictureServer {
 			}
 		});
 		gameBus.addListener((ServerStoppedEvent event) -> stop());
+		if (ModList.get().isLoaded(DistantGround.MOD_ID)) {
+			gameBus.addListener((ServerTickEvent.Post event) -> {
+				if (current != null) {
+					current.sweep(event.getServer());
+				}
+			});
+		}
 	}
 
 	private static @Nullable PictureServer of(MinecraftServer server) {
@@ -112,6 +127,9 @@ public final class PictureServer {
 		}
 		PictureServer last = current;
 		current = null;
+		if (last.sweep != null) {
+			last.sweep.stop();
+		}
 		last.worker.execute(last.store::save);
 		last.worker.shutdown();
 		try {
@@ -144,10 +162,28 @@ public final class PictureServer {
 		}
 	}
 
-	private static void arrived(Player entity) {
-		if (!(entity instanceof ServerPlayer player) || player.level().dimension() != Space.LEVEL) {
-			return;
+	/** Takes over what Distant Horizons knows of places whose chunks were never saved, while anyone looks at the planet. */
+	private void sweep(MinecraftServer server) {
+		if (this.sweep != null) {
+			if (this.sweep.done()) {
+				this.sweep = null;
+				this.nextSweep = Util.getMillis() + SWEEP_AGAIN;
+			}
+		} else if (!this.viewers.isEmpty() && Util.getMillis() >= this.nextSweep) {
+			DistantGround ground = DistantGround.of(server.overworld());
+			if (ground != null) {
+				this.sweep = DistantSweep.start(ground, this.planet, this.store, this.worker);
+			}
 		}
+	}
+
+	private static void arrived(Player entity) {
+		if (entity instanceof ServerPlayer player && player.level().dimension() == Space.LEVEL) {
+			view(player);
+		}
+	}
+
+	private static void view(ServerPlayer player) {
 		PictureServer pictures = of(player.server);
 		// A client without this mod does not know the message, and sending it would fail in the middle of the change of dimension.
 		if (pictures != null && player.connection.hasChannel(SurfacePayload.TYPE) && pictures.viewers.putIfAbsent(player.getUUID(), 0) == null) {

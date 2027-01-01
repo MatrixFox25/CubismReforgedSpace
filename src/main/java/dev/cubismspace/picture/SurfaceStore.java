@@ -79,6 +79,22 @@ final class SurfaceStore {
 		return true;
 	}
 
+	/** Whether any column of the chunk whose lowest corner is at (u, v) on a face is known. */
+	boolean knows(CubeFace face, int u, int v) {
+		Tile tile = new Tile(face, 0, Math.floorDiv(u, Tile.COLUMNS * Tile.FINEST), Math.floorDiv(v, Tile.COLUMNS * Tile.FINEST));
+		TileColumns columns = this.read(tile);
+		if (columns != null) {
+			int i = (u - tile.u()) / Tile.FINEST;
+			int j = (v - tile.v()) / Tile.FINEST;
+			for (int k = 0; k < CHUNK_COLUMNS * CHUNK_COLUMNS; k++) {
+				if (columns.heights[TileColumns.index(i + k / CHUNK_COLUMNS, j + k % CHUNK_COLUMNS)] != TileColumns.UNKNOWN) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	/** Brings a changed square of a tile to the coarser levels. */
 	private void carryUp(Tile tile, Entry entry, int i, int j, int size) {
 		TileColumns columns = entry.columns;

@@ -18,6 +18,7 @@ public final class CubismSpaceClient {
 		modBus.addListener(PlanetShaders::register);
 		ClientPictures.receiver(PlanetPicture.RECEIVER);
 		NeoForge.EVENT_BUS.addListener(SpaceSwimming::onInput);
+		NeoForge.EVENT_BUS.addListener(SpaceEffects::onFogColor);
 		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> PlanetPicture.clear());
 	}
 }

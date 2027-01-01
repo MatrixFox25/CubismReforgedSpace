@@ -5,6 +5,7 @@ import dev.cubismspace.geometry.Tile;
 import dev.cubismspace.geometry.TileColumns;
 import dev.cubismspace.link.CubismLink;
 import java.util.Arrays;
+import java.util.function.IntSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What a chunk looks like from far above: a height and a color for each square of two by two blocks. It reads only the chunk
@@ -27,59 +29,71 @@ record ChunkTop(CubeFace face, int u, int v, short[] heights, int[] colors) {
 	/** Leaves and plants next to grass, whose color they take. */
 	private static final float LEAVES = 0.82F;
 
+	static ChunkTop empty(CubismLink.FaceChunk place) {
+		int all = SurfaceStore.CHUNK_COLUMNS * SurfaceStore.CHUNK_COLUMNS;
+		ChunkTop top = new ChunkTop(place.face(), place.u(), place.v(), new short[all], new int[all]);
+		Arrays.fill(top.heights, TileColumns.UNKNOWN);
+		return top;
+	}
+
 	static ChunkTop of(LevelChunk chunk, CubismLink.Planet planet, CubismLink.FaceChunk place) {
-		int side = SurfaceStore.CHUNK_COLUMNS;
-		short[] heights = new short[side * side];
-		int[] colors = new int[side * side];
-		Arrays.fill(heights, TileColumns.UNKNOWN);
+		ChunkTop top = empty(place);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
 				int blockX = chunk.getPos().getMinBlockX() + x;
 				int blockZ = chunk.getPos().getMinBlockZ() + z;
-				BlockState state = null;
-				MapColor color = MapColor.NONE;
-				int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-				for (; y >= chunk.getMinBuildHeight(); y--) {
-					state = chunk.getBlockState(pos.set(blockX, y, blockZ));
+				for (int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y >= chunk.getMinBuildHeight(); y--) {
+					BlockState state = chunk.getBlockState(pos.set(blockX, y, blockZ));
 					// Glass and the like have no color. What is under them shows.
-					color = state.getMapColor(chunk, pos);
+					MapColor color = state.getMapColor(chunk, pos);
 					if (color != MapColor.NONE) {
+						top.raise(planet, x, z, planet.heightOfTop(y), () -> color(chunk, state, color, pos));
 						break;
 					}
 				}
-				int height = planet.heightOfTop(y);
-				// Past the diagonal the blocks belong to the next face, and this one holds only air.
-				if (color == MapColor.NONE || planet.half() + height < Math.max(Math.abs(place.u() + x), Math.abs(place.v() + z))) {
-					continue;
-				}
-				int at = x / Tile.FINEST * side + z / Tile.FINEST;
-				// The highest of the four, as a mean would make a tower lower.
-				if (height > heights[at]) {
-					heights[at] = (short) height;
-					colors[at] = color(chunk, state, color, pos);
-				}
 			}
 		}
-		return new ChunkTop(place.face(), place.u(), place.v(), heights, colors);
+		return top;
 	}
 
-	/** The color in full light. It follows the coarse map, where ground has the color of its grass. */
+	/** Takes a column of blocks when it is the highest of its four, as a mean would make a tower lower. */
+	void raise(CubismLink.Planet planet, int x, int z, int height, IntSupplier color) {
+		// Past the diagonal the blocks belong to the next face, and this one holds only air.
+		if (planet.half() + height < Math.max(Math.abs(this.u + x), Math.abs(this.v + z))) {
+			return;
+		}
+		int at = x / Tile.FINEST * SurfaceStore.CHUNK_COLUMNS + z / Tile.FINEST;
+		if (height > this.heights[at]) {
+			this.heights[at] = (short) height;
+			this.colors[at] = color.getAsInt();
+		}
+	}
+
 	private static int color(LevelChunk chunk, BlockState state, MapColor color, BlockPos.MutableBlockPos pos) {
-		if (color == MapColor.GRASS || color == MapColor.PLANT || color == MapColor.WATER) {
-			Holder<Biome> biome = chunk.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
-			if (color != MapColor.WATER) {
-				int grass = biome.value().getGrassColor(pos.getX(), pos.getZ()) & 0xFFFFFF;
-				return color == MapColor.GRASS ? grass : scale(grass, LEAVES);
+		Holder<Biome> biome = chunk.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
+		return color(state, color, biome.value(), pos.getX(), pos.getZ(), () -> {
+			int top = pos.getY();
+			while (pos.getY() > chunk.getMinBuildHeight() && chunk.getBlockState(pos).getFluidState().is(FluidTags.WATER)) {
+				pos.setY(pos.getY() - 1);
 			}
-			if (state.getFluidState().is(FluidTags.WATER)) {
-				int top = pos.getY();
-				while (pos.getY() > chunk.getMinBuildHeight() && chunk.getBlockState(pos).getFluidState().is(FluidTags.WATER)) {
-					pos.setY(pos.getY() - 1);
-				}
-				// Deep water is darker, by the same rule as in the coarse map.
-				return scale(biome.value().getWaterColor() & 0xFFFFFF, Mth.clamp(1.0F - (top - pos.getY()) / 60.0F, 0.35F, 1.0F));
-			}
+			return top - pos.getY();
+		});
+	}
+
+	/**
+	 * The color in full light. It follows the coarse map, where ground has the color of its grass.
+	 *
+	 * @param depth of the water, asked only for water
+	 */
+	static int color(BlockState state, MapColor color, @Nullable Biome biome, int x, int z, IntSupplier depth) {
+		if (biome != null && (color == MapColor.GRASS || color == MapColor.PLANT)) {
+			int grass = biome.getGrassColor(x, z) & 0xFFFFFF;
+			return color == MapColor.GRASS ? grass : scale(grass, LEAVES);
+		}
+		if (biome != null && color == MapColor.WATER && state.getFluidState().is(FluidTags.WATER)) {
+			// Deep water is darker, by the same rule as in the coarse map.
+			return scale(biome.getWaterColor() & 0xFFFFFF, Mth.clamp(1.0F - depth.getAsInt() / 60.0F, 0.35F, 1.0F));
 		}
 		return color.col;
 	}

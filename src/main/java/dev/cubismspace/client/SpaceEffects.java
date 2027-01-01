@@ -1,10 +1,13 @@
 package dev.cubismspace.client;
 
+import dev.cubismspace.Space;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 
 /** The look of space: black, without clouds. {@link SpaceSky} draws what is in it. */
@@ -17,6 +20,19 @@ final class SpaceEffects extends DimensionSpecialEffects {
 	@Override
 	public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
 		return Vec3.ZERO;
+	}
+
+	/**
+	 * Vanilla mixes the sky color of the biome in, and a place whose chunk is not there yet counts as plains. So space was blue
+	 * for a moment after each arrival.
+	 */
+	static void onFogColor(ViewportEvent.ComputeFogColor event) {
+		Camera camera = event.getCamera();
+		if (camera.getEntity().level().dimension() == Space.LEVEL && camera.getFluidInCamera() == FogType.NONE) {
+			event.setRed(0.0F);
+			event.setGreen(0.0F);
+			event.setBlue(0.0F);
+		}
 	}
 
 	@Override

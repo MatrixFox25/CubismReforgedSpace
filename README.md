@@ -34,6 +34,7 @@ To work on Cubism at the same time, pass `-Pcubism_dir=<your checkout of it>`, o
 | `./gradlew runServer` | Starts a dedicated server in `run-server`. Accept the EULA there first |
 | `./gradlew runVerifyWorld` | Generates a whole cube on a server and checks it, with Cubism's own check. Needs the EULA in `run-verify`, and `level-type=cubism\:cube` in `server.properties` |
 | `./gradlew runGameTestServer` | The game tests of this add-on, on a server whose overworld is a cube |
+| `./gradlew runClient -Pdistanthorizons` | The game with Distant Horizons. It works for the other runs too |
 | `./gradlew runSpaceVisit -Pworld=<save>` | A scripted visit to space, with screenshots in `run-visit`. The save goes in `run-visit/saves`. With `-Pjoin=<address>` it visits a server, where the player `Dev` has to be an operator. `-Pvisit=float` checks weightlessness there as a survival player, for five minutes. `-Pvisit=faces` flies to space and back over each face of a cube of 24 chunks, and `-Pvisit=elytra` counts the rockets for the way up. `-Pvisit=picture` takes pictures of the planet of such a cube, `-Pvisit=sides` from both sides of a portal, and `-Pvisit=built` of a tower and a lake that it builds |
 | `./gradlew test` | The unit tests. They need no game |
 | `./gradlew runUnload` | Watches the overworld unload after its last player went to space. Needs the EULA in `run-measure`, and a cube there |

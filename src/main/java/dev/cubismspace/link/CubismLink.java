@@ -78,6 +78,11 @@ public final class CubismLink {
 			return new FaceChunk(CubeFace.values()[region], chunk.getMinBlockX() - this.layout.offsetX(region), chunk.getMinBlockZ());
 		}
 
+		/** The chunk that holds a place on a face. */
+		public ChunkPos chunkAt(CubeFace face, int u, int v) {
+			return new ChunkPos(this.layout.offsetX(face.ordinal()) + u >> 4, v >> 4);
+		}
+
 		/** The height over the surface, as in a {@link Surface}, of the top of a block at a stored Y of a face. */
 		public int heightOfTop(int y) {
 			return y + 1 - this.layout.surfaceY;

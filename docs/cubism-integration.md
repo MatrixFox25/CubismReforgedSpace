@@ -121,6 +121,7 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
     grass of saved chunks.
 18. **A chunk that is not there yet counts as plains.** So the rain of the overworld fell in space for a moment after each
     arrival, though the biome of space has none. The add-on turns off the weather there by itself.
+    The same made the background blue for a moment, as vanilla mixes the sky color of the biome into the fog.
 19. **Coordinates of a command in near space count from the center of the planet**, as in `tp @s 0 2000 0`. But `facing 0 0 0`
     does not look at the center. A scripted client has to turn its head itself.
 
