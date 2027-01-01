@@ -10,7 +10,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
 | Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `3da887e` |
 | Mod id | `cubismspace` |
-| Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship branch does not work with 2.0.6 |
+| Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
 | Ad Astra, from milestone 9 on | 1.16.26 for NeoForge 1.21.1, with Resourceful Lib, Resourceful Config and Common Storage Lib |
 
@@ -161,7 +161,7 @@ Done when
 
 ## Milestone 6: Ships
 
-The ship branch and change 4 of Cubism, the physics data for the overworld and for space, and ships through the portals.
+The ship support and change 4 of Cubism, the physics data for the overworld and for space, and ships through the portals.
 
 Done when
 - [ ] A propeller airship, a balloon and a levitite ship, built by hand, each try to get from the ground to space and back.
@@ -308,7 +308,8 @@ Still open. Work can start without answers.
 ## Changes to Cubism
 
 The user agreed to changes in their Cubism repository. Each is its own pull request there, and the user says when to start.
-**First, the ship branch `claude/affectionate-cannon-43fehg` has to be merged**, as milestone 6 builds on it.
+The ship support is merged there since its pull requests 11 and 13, but the pinned commit is older. **Move the pin before
+milestone 6**, which builds on it.
 
 | # | Change | For |
 |---|---|---|
@@ -322,9 +323,9 @@ The user agreed to changes in their Cubism repository. Each is its own pull requ
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
 
-Found in milestone 0, **not agreed yet**: Cubism does not compile where `CI=true` is set, as on GitHub. Its `TerrainTests` uses
+Found in milestone 0, and fixed in Cubism's pull request 15: Cubism does not compile where `CI=true` is set, as on GitHub. Its `TerrainTests` uses
 the constructors of `ShiftA` and `ShiftedNoise`, and `accesstransformer.cfg` opens only the classes. One more line for each
-constructor fixes it, tried on a copy. Until then, the CI of this repository sets `CI` to `false`.
+constructor fixes it. Until the pin has that, the CI of this repository sets `CI` to `false`.
 
 Useful later: a small public API, and published builds.
 
