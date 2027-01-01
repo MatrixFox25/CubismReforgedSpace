@@ -51,11 +51,13 @@ both in Cubism's near space. See "Trial B" in [docs/ships-portals-lod.md](docs/s
 - [x] The same where two portals meet at a right angle. **Not tried: where three meet.**
 - [x] A ship flies in Cubism's near space. It failed as expected. With the space region at X 40,000 it flies, but too fast.
 
-**Trial C: a cube Moon.** On a copy of Cubism, let the Moon be a cube, with as few changes as possible.
-- [ ] The game starts with Cubism and Ad Astra together.
-- [ ] The Moon generates as a cube with Ad Astra's blocks, and the ground meets at its edges. Compare the heights on both
+**Trial C: a cube Moon. Done, 2027-01-01. It works, and needs one changed line in Cubism.** Gravity, the sky and local time
+are left for milestone 9, as planned. See "Trial C" in [docs/ad-astra-integration.md](docs/ad-astra-integration.md).
+- [x] The game starts with Cubism and Ad Astra together, and also with Revamped, Sable, Create and Aeronautics. One start in
+      nine with all of them failed, see the risks.
+- [x] The Moon generates as a cube with Ad Astra's blocks, and the ground meets at its edges. Compare the heights on both
       sides of all 12 edges, as Cubism's own check does.
-- [ ] A player walks over an edge of it.
+- [x] A player walks over an edge of it.
 
 **If A or B fails** in a way that cannot be fixed in Cubism, stop and choose with the user:
 1. Ask the makers of Revamped for a change, or help them with one.
@@ -208,7 +210,8 @@ Changes 6 to 9 of Cubism, with what trial C showed.
 Done when
 - [ ] All tests of Cubism still pass, and the overworld and the Nether of a world are the same, block for block, as before.
 - [ ] The Moon has its own local time, near space and planet map.
-- [ ] Craters, ores, villages and dungeons are looked at on a face and at an edge, and `/locate` finds each structure on the
+- [ ] A player who falls in the Moon's near space falls to the Moon, at the Moon's speed. So do items.
+- [ ] Ores, villages and dungeons are looked at on a face and at an edge, and `/locate` finds each structure on the
       default size. If not, make the Moon larger.
 - [ ] In a world that already has a flat Moon, it stays flat and the log says why.
 
@@ -274,7 +277,8 @@ Still open. Work can start without answers.
 | # | Question | Default | Needed by |
 |---|---|---|---|
 | 6 | With Ad Astra, should space hurt a player without a space suit? | Yes, as in Ad Astra's orbits | Milestone 10 |
-| 8 | Are the sizes, places and the cruise factor in DESIGN.md right? | Yes, tune later | Milestone 7 |
+| 8 | Are the places and the cruise factor in DESIGN.md right? | Yes, tune later | Milestone 7 |
+| 10 | Should the Moon have 24 chunks and not 16? With the seed of trial C, a Moon of 16 had no village and one of 24 had three. It cannot change later in a world | 24 | Milestone 9 |
 | 9 | Should rockets still matter, when ships can fly to space? | They are the quick early way for one player | Milestone 12 |
 
 ## Main risks
@@ -290,8 +294,8 @@ Still open. Work can start without answers.
 | Views through portals cost too much | Draw them only when near, and only with the picture and what is close |
 | Cubism is a work in progress without a public API | Pin the commit, keep all calls in the Cubism link |
 | **A server with `allow-flight=false` may kick players on the way up**, in Cubism's near space | Change 5 of Cubism |
-| **Cubism cannot make a cube of an Ad Astra planet**, or needs far more changes than it seems | Trial C |
-| Cubism, Ad Astra and Revamped crash together: all change movement, gravity and the renderer | Trial C, then again with all in milestone 9 |
+| Another planet of Ad Astra does not work as a cube | The Moon does, see trial C. The others have the same kind of generator, but more biomes. Look at each in milestone 11 |
+| **The game with all mods sometimes fails to start** | 1 of 9 starts in trial C, inside Create while it registers its content ("Found unused register callbacks"). Cause not known. Count again in milestone 9 |
 | The game-test server does not load dimensions from data | Add the space dimension with a mixin that only tests use, or test on a dedicated server |
 | The LoD costs too much on large cubes | Measure in milestone 4. Fewer tiles at full detail, and a setting |
 | Old worlds with flat planets are damaged | The add-on keeps such a planet flat. Tell players to back up |
@@ -309,8 +313,8 @@ The user agreed to changes in their Cubism repository. Each is its own pull requ
 | 3 | Let an add-on supply the picture of the planet in near space | Milestone 4 |
 | 4 | Put the space region close beside the faces, at negative X: about 1,700 blocks from the origin for a Tiny cube, 3,900 for a Huge one. Move players who logged out in it | Milestone 6 |
 | 5 | Do not kick a floating player in near space | Milestone 2 |
-| 6 | Any noise generator with cube settings is a cube. Now only two fixed settings ids are. The generator already reads and saves the settings for any id | Milestone 9 |
-| 7 | Local time for every cube with a sky. Now it goes by the name of the overworld's dimension type | Milestone 9 |
+| 6 | Any noise generator with cube settings is a cube. Now only two fixed settings ids are. The generator already reads and saves the settings for any id. Trial C did this with one line, in `SeamLayout.isSeam` | Milestone 9 |
+| 7 | Local time for every cube with a sky. Now it goes by the name of the overworld's dimension type. Cubism's sky needs it, and with it the view of the planet from near space | Milestone 9 |
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
 
