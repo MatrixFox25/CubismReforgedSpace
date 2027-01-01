@@ -322,6 +322,10 @@ The user agreed to changes in their Cubism repository. Each is its own pull requ
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
 
+Found in milestone 0, **not agreed yet**: Cubism does not compile where `CI=true` is set, as on GitHub. Its `TerrainTests` uses
+the constructors of `ShiftA` and `ShiftedNoise`, and `accesstransformer.cfg` opens only the classes. One more line for each
+constructor fixes it, tried on a copy. Until then, the CI of this repository sets `CI` to `false`.
+
 Useful later: a small public API, and published builds.
 
 ## Later

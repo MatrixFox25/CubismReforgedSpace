@@ -17,7 +17,11 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      # With CI=true, the NeoForge plugin does not recompile the game, and then the pinned Cubism does not compile. See
+      # "Changes to Cubism" in PLAN.md.
       - run: ./gradlew build
+        env:
+          CI: "false"
       - uses: actions/upload-artifact@v4
         with:
           name: cubismspace
