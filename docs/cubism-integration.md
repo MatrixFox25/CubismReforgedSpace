@@ -2,14 +2,14 @@
 
 Facts about Cubism and Minecraft that the design depends on. Read this before you touch the Cubism link or the travel code.
 
-- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `3da887e` (2026-12-31). Paths
+- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `61fadf5` (2026-12-31). Paths
   below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
 - **Minecraft:** the sources of 1.21.1 with NeoForge 21.1.268, as the Gradle task `createMinecraftArtifacts` makes them.
 
 Everything here was **read in the code, not seen in a running game**, unless it says so. When the pinned commit changes,
 check this file again.
 
-What was run: `./gradlew build` of Cubism at that commit passes, with its 9 unit tests, on Java 21.
+What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 43 game tests.
 
 ## Which branch
 
@@ -17,8 +17,9 @@ What was run: `./gradlew build` of Cubism at that commit passes, with its 9 unit
 |---|---|
 | `main` | The original mod for Minecraft **26.3**. Not usable here |
 | `neoforge-1.21.1` | The backport, a test build in progress. **This is the base** |
-| `claude/affectionate-cannon-43fehg` | Create, Sable and Aeronautics support. Merged into `neoforge-1.21.1` after the pinned commit. **Needed from milestone 6 on.** See [ships-portals-lod.md](ships-portals-lod.md) |
-| `claude/lucid-archimedes-f7syjx` | Xaero's maps, Sound Physics and voice chat, one commit ahead, not merged |
+
+Create, Sable, Aeronautics, Xaero's maps, Sound Physics and Simple Voice Chat are supported there. For the ships, see
+[ships-portals-lod.md](ships-portals-lod.md).
 
 ## Cubism's space region
 
@@ -57,7 +58,7 @@ None of this is a promised API. All of it is `public` today.
 | Is the player locked by Steadfast? | `GravityLock.locked(Entity)` |
 | Direction of the sun | `CubeTime.sunDirection(ticks)` with `CubeTime.clockTicks(level)` |
 | Map of the planet surface | `PlanetMap.of(ServerLevel)`, with `PlanetMap.bounds(layout)`. The format is described in that class |
-| Layout of the overworld cube on a client that is in another dimension | `SeamClient.seam`, whose `layouts()` holds every cube level. Cubism sends it again at each change of dimension |
+| Layout of the overworld cube on a client that is in another dimension | `SeamLayout.ofClientLevel(key)`. Cubism sends the layouts again at each change of dimension |
 
 What the add-on **cannot** use:
 
