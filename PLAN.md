@@ -171,6 +171,13 @@ Not checked: other sizes than Tiny in a game, two players at once, and riders. A
 The stars, the sun and the picture of the planet, and change 3 of Cubism. First from Cubism's map, then from saved chunks,
 then from Distant Horizons.
 
+**So far:** the stars, the sun and the planet from Cubism's map show in space, with day, night and air. Just inside and just
+outside a portal, over the up, east and down faces, the ground, the sun and the stars have the same place, size and side. The
+air still looks different there. Still to do: detail, saved chunks, Distant Horizons, change 3 of Cubism and all measurements.
+
+**Found on the way:** on a dedicated server the land is black, in space and in Cubism's near space. See trap 17 in
+docs/cubism-integration.md.
+
 Done when
 - [ ] Screenshots from 600, 1200, 5000 and 50,000 blocks look right, and no line shows between tiles of different detail.
 - [ ] A tower and a lake made by a player show from space after a while, with and without Distant Horizons.

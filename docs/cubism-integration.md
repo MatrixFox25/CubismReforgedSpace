@@ -115,6 +115,13 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 16. **A player at rest just inside a portal hovers.** The pull starts from zero there, and vanilla sets a speed under 0.003
     to zero each tick. So a player without speed does not start to fall within about the first 11 blocks. Sneak ends it. This
     happens when the server lags as the player arrives: it takes the movement back ("moved too quickly"), which stops the player.
+17. **The map has black land on a dedicated server.** `PlanetMap` asks a biome for the color of its grass, which comes from a
+    texture that only a client loads. A server gets 0, and keeps the map like that in the world. Singleplayer is right. Not
+    solved yet: it belongs in Cubism, with a new version number of the map so that worlds make it again.
+18. **A chunk that is not there yet counts as plains.** So the rain of the overworld fell in space for a moment after each
+    arrival, though the biome of space has none. The add-on turns off the weather there by itself.
+19. **Coordinates of a command in near space count from the center of the planet**, as in `tp @s 0 2000 0`. But `facing 0 0 0`
+    does not look at the center. A scripted client has to turn its head itself.
 
 ## What keeps the overworld loaded
 
