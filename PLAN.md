@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `61fadf5` |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `ab26a5f` |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
@@ -117,7 +117,7 @@ Not checked: the memory and frame time of a client, and beds and respawn anchors
 Known: a storm at home dims the light in space, see trap 12 in
 [docs/cubism-integration.md](docs/cubism-integration.md). That is for milestone 4, with the sky.
 
-## Milestone 2: Weightlessness. Done, 2027-01-01, except for the pin of Cubism
+## Milestone 2: Weightlessness. Done, 2027-01-01
 
 With change 5 of Cubism.
 
@@ -126,7 +126,7 @@ Done when
 - [x] After a restart in space, and after leaving it by command, by death and by logging out, no gravity change is left over.
       None is stored in the first place.
 - [x] A survival player floats for two minutes on a dedicated server with `allow-flight=false` and is not kicked, in space
-      **and in Cubism's near space**. The second needs Cubism's pull request 17, which the pinned commit does not have yet.
+      **and in Cubism's near space**.
 - [x] Below Y -576 nothing takes damage or disappears.
 
 Found: on such a server, vanilla also kicks for a long fall. See milestone 3, and trap 2 in
@@ -135,21 +135,36 @@ Found: on such a server, vanilla also kicks for a long fall. See milestone 3, an
 Not checked: how it feels to play, boats and other vehicles that a player steers in space, and how long arrows that missed stay
 in a loaded chunk. Nothing removes them.
 
-## Milestone 3: The round trip
+## Milestone 3: The round trip. Done, 2027-01-01
 
 Add the geometry and the Cubism link. A player who passes the place of a portal is simply moved, with the vanilla loading
 screen. Milestone 5 replaces this.
 
 Done when
-- [ ] Unit tests cover all cube sizes and all six faces, edges and corners: a player arrives at the same place relative to
+- [x] Unit tests cover all cube sizes and all six faces, edges and corners: a player arrives at the same place relative to
       the planet, both ways.
-- [ ] From each of the six faces of a Tiny cube, a creative player flies up, arrives, and returns over the same face.
-- [ ] On a server with `allow-flight=false`, a survival player who falls home is not kicked. Vanilla kicks for any fall of more
-      than 80 ticks, about 160 blocks. Where to solve it, here or in Cubism, is open.
-- [ ] A survival player gets to space with an elytra and rockets, and the number of rockets is written down.
-- [ ] **The overworld unloads.** With `spawnChunkRadius` 0 and nobody left there, the number of loaded overworld chunks goes
+- [x] From each of the six faces of a Tiny cube, a creative player flies up, arrives, and returns over the same face.
+- [x] On a server with `allow-flight=false`, a survival player who falls home is not kicked. Vanilla kicks for any fall of more
+      than 80 ticks, about 160 blocks. Cubism's pull request 18 solves this.
+- [x] A survival player gets to space with an elytra and rockets, and the number of rockets is written down.
+- [x] **The overworld unloads.** With `spawnChunkRadius` 0 and nobody left there, the number of loaded overworld chunks goes
       to zero, and stays there for ten minutes. With the default rule, only the spawn chunks stay. If Cubism holds chunks,
       write down which.
+
+**Rockets** from a hill on a Tiny cube to space, 685 blocks straight up in 24 seconds: 17 or 18 with a flight duration of
+1, 12 or 13 with 2, 10 with 3. The fall home takes 13 seconds and kills.
+
+**Unloading**, on a Tiny cube with one player and a view of 10 chunks (`./gradlew runUnload`):
+
+| `spawnChunkRadius` | Chunks when the player leaves | 11 ticks later | After 73 ticks | For the rest of ten minutes |
+|---|---|---|---|---|
+| 0 | 7,758 | 6,773 | 0 | 0 |
+| 2, the default | 6,546 | 4,649 | 841, the spawn chunks | 841 |
+
+Cubism holds chunks for about three seconds after the player has left, by its tickets for chunks across edges. Nothing stays.
+The ten minutes were 12,000 ticks at full speed, with a player without a client.
+
+Not checked: other sizes than Tiny in a game, two players at once, and riders. A rider does not cross.
 
 ## Milestone 4: The planet from far away
 
@@ -349,6 +364,7 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 7 | Local time for every cube with a sky. Now it goes by the name of the overworld's dimension type. Cubism's sky needs it, and with it the view of the planet from near space | Milestone 9 |
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
+| 10 | Do not kick a player who falls for a long time over a cube | Milestone 3 |
 
 Useful later: a small public API, and published builds.
 

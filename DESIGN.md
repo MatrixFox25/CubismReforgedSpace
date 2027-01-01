@@ -326,5 +326,8 @@ space. Client: distance at which portals are drawn, detail of planets. Nothing e
 | Sky (client only) | Stars, sun, planets | Geometry, Planet pictures |
 | Cubism link, Ship link, Ad Astra link | Every call into Cubism, Sable and Ad Astra | That mod |
 
+Until there are portals, **Round trip** stands in for them: it moves a player who passes the place of one, with a loading
+screen.
+
 Only the links name classes of the other mods. Fixes that make Cubism and Immersive Portals work together belong in Cubism,
 as they matter without this add-on too.

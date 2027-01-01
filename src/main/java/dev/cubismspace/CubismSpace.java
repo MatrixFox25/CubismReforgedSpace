@@ -12,6 +12,7 @@ public final class CubismSpace {
 
 	public CubismSpace() {
 		Weightlessness.register(NeoForge.EVENT_BUS);
+		RoundTrip.register(NeoForge.EVENT_BUS);
 		LOGGER.info("Cubism Reforged: Space loaded");
 	}
 }

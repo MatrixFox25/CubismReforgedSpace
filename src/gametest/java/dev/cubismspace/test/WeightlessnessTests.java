@@ -139,7 +139,7 @@ public final class WeightlessnessTests {
 		mock.player().setGameMode(GameType.SURVIVAL);
 		Vec3 at = new Vec3(1136.5, 100.0, 8.5);
 		mock.hold(space, at, 2);
-		mock.move(at, new Vec3(0.0, -1.0, 0.0), 50);
+		mock.move(new Vec3(0.0, -1.0, 0.0), 50);
 		double y = mock.player().getY();
 		float fall = mock.player().fallDistance;
 		mock.leave();

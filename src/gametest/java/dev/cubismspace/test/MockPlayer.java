@@ -48,25 +48,29 @@ record MockPlayer(ServerPlayer player, EmbeddedChannel channel) {
 	boolean hold(ServerLevel level, Vec3 at, int ticks) {
 		this.channel.outboundMessages().clear();
 		this.player.teleportTo(level, at.x, at.y, at.z, 0.0F, 0.0F);
-		for (Object message : List.copyOf(this.channel.outboundMessages())) {
-			if (message instanceof ClientboundPlayerPositionPacket position) {
-				this.player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(position.getId()));
-			}
-		}
-		return this.move(at, Vec3.ZERO, ticks);
+		return this.move(Vec3.ZERO, ticks);
 	}
 
-	/** Moves the player by the same step each tick. */
-	boolean move(Vec3 from, Vec3 step, int ticks) {
-		Vec3 at = from;
+	/** Moves the player by the same step each tick, from where the server last put it. */
+	boolean move(Vec3 step, int ticks) {
 		for (int i = 0; i < ticks && !this.player.hasDisconnected(); i++) {
-			at = at.add(step);
+			this.acceptTeleports();
+			Vec3 at = this.player.position().add(step);
 			this.player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(at.x, at.y, at.z, false));
 			this.player.tick();
 			EventHooks.fireEntityTickPost(this.player);
 			this.player.connection.tick();
 		}
 		return !this.player.hasDisconnected();
+	}
+
+	private void acceptTeleports() {
+		for (Object message : List.copyOf(this.channel.outboundMessages())) {
+			if (message instanceof ClientboundPlayerPositionPacket position) {
+				this.channel.outboundMessages().remove(message);
+				this.player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(position.getId()));
+			}
+		}
 	}
 
 	void leave() {

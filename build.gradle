@@ -30,6 +30,15 @@ configurations {
 dependencies {
 	// The mod project of the included build, see settings.gradle.
 	implementation 'dev.cubism:neoforge'
+
+	// The unit tests, which need no game. The same version as in Cubism.
+	testImplementation platform("org.junit:junit-bom:${junit_version}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+	useJUnitPlatform()
 }
 
 neoForge {
@@ -39,6 +48,8 @@ neoForge {
 		mappingsVersion = parchment_version
 	}
 	addModdingDependenciesTo(sourceSets.gametest)
+	// The link to Cubism uses vectors of the game.
+	addModdingDependenciesTo(sourceSets.test)
 
 	mods {
 		"cubismspace" {
@@ -85,6 +96,14 @@ neoForge {
 			systemProperty 'neoforge.enabledGameTestNamespaces', 'cubismspace_test'
 			systemProperty 'cubism.gametest.cube', 'true'
 		}
+		// Watches the overworld unload after its last player went to space, see UnloadMeasure.
+		unload {
+			server()
+			sourceSet = sourceSets.gametest
+			loadedMods = [mods.cubismspace, mods.cubismspace_test]
+			gameDirectory = project.file('run-measure')
+			systemProperty 'cubismspace.unload', 'true'
+		}
 		// A scripted visit to space with screenshots, see SpaceVisit.
 		spaceVisit {
 			client()
@@ -92,6 +111,9 @@ neoForge {
 			loadedMods = [mods.cubismspace, mods.cubismspace_test]
 			gameDirectory = project.file('run-visit')
 			systemProperty 'cubismspace.visit', providers.gradleProperty('visit').getOrElse('look')
+			if (providers.gradleProperty('face').present) {
+				systemProperty 'cubismspace.visit.face', providers.gradleProperty('face').get()
+			}
 			programArguments.addAll('--width', '1280', '--height', '720')
 			if (providers.gradleProperty('join').present) {
 				programArguments.addAll('--quickPlayMultiplayer', providers.gradleProperty('join').get())

@@ -7,8 +7,10 @@ of another without a break, on their own or with a ship of Create Aeronautics.
 The planets move around the sun. A planet that nobody is on is unloaded and still in sight. The other planets are those of
 [Ad Astra](https://modrinth.com/mod/ad-astra), as cubes.
 
-**Status: work in progress. The space dimension is there, black, empty and without gravity. Only a command leads to it:**
-`/execute in cubismspace:space run tp @s 0 100 0`. Jump and sneak move you up and down there.
+**Status: work in progress. The space dimension is there, black, empty and without gravity. To get there, fly up from your
+planet, 723 blocks over the ground on a Tiny cube. To get home, fly back toward the middle, or along the way you came.** There
+is a loading screen at the crossing for now, and the planet does not show from space yet. Jump and sneak move you up and down
+in space.
 
 ## Building
 
@@ -30,7 +32,9 @@ To work on Cubism at the same time, pass `-Pcubism_dir=<your checkout of it>`, o
 | `./gradlew runServer` | Starts a dedicated server in `run-server`. Accept the EULA there first |
 | `./gradlew runVerifyWorld` | Generates a whole cube on a server and checks it, with Cubism's own check. Needs the EULA in `run-verify`, and `level-type=cubism\:cube` in `server.properties` |
 | `./gradlew runGameTestServer` | The game tests of this add-on, on a server whose overworld is a cube |
-| `./gradlew runSpaceVisit -Pworld=<save>` | A scripted visit to space, with screenshots in `run-visit`. The save goes in `run-visit/saves`. With `-Pjoin=<address>` it visits a server, where the player `Dev` has to be an operator. `-Pvisit=float` checks weightlessness there as a survival player, for five minutes |
+| `./gradlew runSpaceVisit -Pworld=<save>` | A scripted visit to space, with screenshots in `run-visit`. The save goes in `run-visit/saves`. With `-Pjoin=<address>` it visits a server, where the player `Dev` has to be an operator. `-Pvisit=float` checks weightlessness there as a survival player, for five minutes. `-Pvisit=faces` flies to space and back over each face of a cube of 24 chunks, and `-Pvisit=elytra` counts the rockets for the way up |
+| `./gradlew test` | The unit tests. They need no game |
+| `./gradlew runUnload` | Watches the overworld unload after its last player went to space. Needs the EULA in `run-measure`, and a cube there |
 | `./gradlew runMeasure` | Measures what five players in space cost a server. `-Plevel=minecraft:overworld` measures the overworld. Needs the EULA in `run-measure`, and a cube of 48 chunks or more there for the overworld |
 | `./gradlew runClientTest` | Cubism's own walk over an edge, with screenshots in `run-clienttest` |
 

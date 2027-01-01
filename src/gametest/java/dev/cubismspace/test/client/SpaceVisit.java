@@ -3,6 +3,8 @@ package dev.cubismspace.test.client;
 import dev.cubismspace.Space;
 import dev.cubismspace.test.CubismSpaceTest;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -21,6 +23,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,23 +31,23 @@ import org.slf4j.LoggerFactory;
  * A scripted visit to space by {@code ./gradlew runSpaceVisit}, in the world of {@code -Pworld=<save>} or on the server of
  * {@code -Pjoin=<address>}. The player has to be allowed to use commands. It writes screenshots to read, and lines that start
  * with {@code VISIT} to the log. {@code -Pvisit=float} checks weightlessness for some minutes as a survival player, and
- * {@code -Pvisit=again} goes on from there, after a restart of the server. Both need a server without allow-flight.
+ * {@code -Pvisit=again} goes on from there, after a restart of the server. {@code -Pvisit=faces} flies to space and back over
+ * each face of the planet, and {@code -Pvisit=elytra} goes there as a survival player and falls home. All of these need a server
+ * without allow-flight.
  */
 @EventBusSubscriber(modid = CubismSpaceTest.MOD_ID, value = Dist.CLIENT)
 public final class SpaceVisit {
 	private static final String VISIT = System.getProperty("cubismspace.visit");
-	private static final Logger LOGGER = LoggerFactory.getLogger("cubismspace-visit");
+	static final Logger LOGGER = LoggerFactory.getLogger("cubismspace-visit");
 	private static final int TIMEOUT = 1200;
 
-	private record Step(int ticks, String name, Action action) {
+	/** A step runs when its number of ticks has passed since the one before. With a condition, it runs when that is met, and the ticks are the limit. */
+	record Step(int ticks, @Nullable Predicate<Minecraft> until, String name, Consumer<Minecraft> action) {
+		Step(int ticks, String name, Consumer<Minecraft> action) {
+			this(ticks, null, name, action);
+		}
 	}
 
-	@FunctionalInterface
-	private interface Action {
-		void run(Minecraft minecraft);
-	}
-
-	/** Each step runs when its number of ticks has passed since the one before. */
 	private static final List<Step> LOOK = List.of(
 		new Step(100, "home", mc -> {
 			mc.options.cloudStatus().set(CloudStatus.FANCY);
@@ -192,7 +195,13 @@ public final class SpaceVisit {
 		})
 	);
 
-	private static final List<Step> STEPS = "float".equals(VISIT) ? FLOAT : "again".equals(VISIT) ? AGAIN : LOOK;
+	private static final List<Step> STEPS = switch (String.valueOf(VISIT)) {
+		case "float" -> FLOAT;
+		case "again" -> AGAIN;
+		case "faces" -> TripSteps.faces();
+		case "elytra" -> TripSteps.elytra();
+		default -> LOOK;
+	};
 
 	private static int step;
 	private static int ticks;
@@ -225,12 +234,20 @@ public final class SpaceVisit {
 			return;
 		}
 		minecraft.options.pauseOnLostFocus = false;
-		minecraft.player.getAbilities().flying = minecraft.player.getAbilities().mayfly;
-		if (++ticks >= STEPS.get(step).ticks()) {
+		// The trips land, which ends the flight, and start it again by themselves.
+		if (!"faces".equals(VISIT) && !"elytra".equals(VISIT)) {
+			minecraft.player.getAbilities().flying = minecraft.player.getAbilities().mayfly;
+		}
+		Step now = STEPS.get(step);
+		boolean late = ++ticks >= now.ticks();
+		if (late || now.until() != null && now.until().test(minecraft)) {
+			if (late && now.until() != null) {
+				LOGGER.error("VISIT FAILED: waited {} ticks for \"{}\", at {} in {}", ticks, now.name(), minecraft.player.position(), minecraft.level.dimension().location());
+			}
+			LOGGER.info("VISIT {} after {} ticks", now.name(), ticks);
 			ticks = 0;
-			Step now = STEPS.get(step++);
-			LOGGER.info("VISIT {}", now.name());
-			now.action().run(minecraft);
+			step++;
+			now.action().accept(minecraft);
 		}
 	}
 
@@ -240,11 +257,11 @@ public final class SpaceVisit {
 		minecraft.player.jumpFromGround();
 	}
 
-	private static void command(Minecraft minecraft, String command) {
+	static void command(Minecraft minecraft, String command) {
 		minecraft.player.connection.sendCommand(command);
 	}
 
-	private static void shot(Minecraft minecraft, String name) {
+	static void shot(Minecraft minecraft, String name) {
 		Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(), message -> {});
 	}
 
@@ -259,11 +276,11 @@ public final class SpaceVisit {
 		check(minecraft.level.getBlockState(pos).is(Blocks.GOLD_BLOCK), "a block at Y " + pos.getY() + ": " + minecraft.level.getBlockState(pos));
 	}
 
-	private static void in(Minecraft minecraft, ResourceKey<Level> level) {
+	static void in(Minecraft minecraft, ResourceKey<Level> level) {
 		check(minecraft.level.dimension() == level, "in " + minecraft.level.dimension().location() + " at " + minecraft.player.position());
 	}
 
-	private static void check(boolean good, String what) {
+	static void check(boolean good, String what) {
 		if (good) {
 			LOGGER.info("VISIT OK {}", what);
 		} else {
