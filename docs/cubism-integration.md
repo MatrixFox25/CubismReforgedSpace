@@ -3,7 +3,7 @@
 Facts about Cubism and Minecraft that the design depends on. Read this before you touch the Cubism link or the travel code.
 
 - **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1` of 2027-01-01 with pull requests 21
-  and 22 on top, commit `eb0c62f`. Paths below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
+  and 22 on top, commit `2517d0f`. Paths below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
 - **Minecraft:** the sources of 1.21.1 with NeoForge 21.1.268, as the Gradle task `createMinecraftArtifacts` makes them.
 
 Everything here was **read in the code, not seen in a running game**, unless it says so. When the pinned commit changes,
@@ -117,7 +117,7 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
     to zero each tick. So a player without speed does not start to fall within about the first 11 blocks. Sneak ends it. This
     happens when the server lags as the player arrives: it takes the movement back ("moved too quickly"), which stops the player.
 17. **Only a client knows the color of grass.** It comes from a texture, so a dedicated server got 0, and the land of the map
-    was black. Cubism's pull request 21 fills the color table of the server with a formula. The add-on needs that too, for the
+    was black. Cubism's pull request 21 fills the color table at each start of a server, with a formula. The add-on needs that too, for the
     grass of saved chunks.
 18. **A chunk that is not there yet counts as plains.** So the rain of the overworld fell in space for a moment after each
     arrival, though the biome of space has none. The add-on turns off the weather there by itself.

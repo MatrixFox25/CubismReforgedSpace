@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, commit `eb0c62f`. That is **`neoforge-1.21.1`** with pull requests 21 and 22, until they are merged |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, commit `2517d0f`. That is **`neoforge-1.21.1`** with pull requests 21 and 22, until they are merged |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
