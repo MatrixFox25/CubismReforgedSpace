@@ -46,35 +46,67 @@ class SurfaceMeshTest {
 				assertTrue(Math.abs(c) <= HALF);
 			}
 		}
-		assertEquals(6.0 * 4 * HALF * HALF, polygons.stream().filter(p -> Math.abs(p.nx) + Math.abs(p.ny) + Math.abs(p.nz) == 1.0).mapToDouble(SurfaceMeshTest::area).sum(), 1.0E-6);
+		assertEquals(6.0 * 4 * HALF * HALF, polygons.stream().filter(p -> onTheCube(p)).mapToDouble(SurfaceMeshTest::area).sum(), 1.0E-6);
 	}
 
 	/** Rays from outside to the center must meet an outside first, at the height of the column that the ray is in there. */
 	@Test
 	void thereAreNoHoles() {
 		for (int seed = 0; seed < 3; seed++) {
-			List<Polygon> polygons = mesh(hills(seed));
-			Random random = new Random(99 + seed);
-			for (int n = 0; n < 1500; n++) {
-				double[] from = {random.nextGaussian(), random.nextGaussian(), random.nextGaussian()};
-				double[] to = {random.nextDouble() * 80 - 40, random.nextDouble() * 80 - 40, random.nextDouble() * 80 - 40};
-				double length = Math.sqrt(from[0] * from[0] + from[1] * from[1] + from[2] * from[2]);
-				for (int k = 0; k < 3; k++) {
-					from[k] *= 400.0 / length;
-				}
-				double nearest = Double.MAX_VALUE;
-				Polygon hit = null;
-				for (Polygon p : polygons) {
-					double t = meet(p, from, to);
-					if (t < nearest) {
-						nearest = t;
-						hit = p;
+			noHoles(mesh(hills(seed)), 99 + seed);
+		}
+	}
+
+	/** Each quarter of a face as a tile of its own, some with other columns than the rest. Rays must not find a gap between them. */
+	@Test
+	void thereAreNoHolesBetweenTiles() {
+		for (int seed = 0; seed < 3; seed++) {
+			Surface coarse = hills(seed);
+			Random random = new Random(seed);
+			List<Polygon> polygons = new ArrayList<>();
+			for (CubeFace face : CubeFace.values()) {
+				for (int k = 0; k < 4; k++) {
+					Tile tile = new Tile(face, Tile.rootLevel(HALF), -(k >> 1), -(k & 1));
+					Patch patch;
+					if (random.nextBoolean()) {
+						TileColumns columns = new TileColumns();
+						for (int n = 0; n < TileColumns.ALL; n++) {
+							if (random.nextInt(3) > 0) {
+								columns.set(n / Tile.COLUMNS, n % Tile.COLUMNS, (short) (random.nextInt(40) - 30), n);
+							}
+						}
+						patch = columns.patch(tile, coarse);
+					} else {
+						patch = coarse.patch(face, tile.u(), tile.v(), tile.size());
 					}
+					SurfaceMesh.build(patch, HALF, -40, (corners, x, y, z, color) -> polygons.add(new Polygon(corners, x, y, z, color)));
 				}
-				assertTrue(hit != null, "a ray went through the planet");
-				double toward = (to[0] - from[0]) * hit.nx + (to[1] - from[1]) * hit.ny + (to[2] - from[2]) * hit.nz;
-				assertTrue(toward < 0.0, "a ray met the inside of the ground first");
 			}
+			noHoles(polygons, 7 + seed);
+		}
+	}
+
+	private static void noHoles(List<Polygon> polygons, int seed) {
+		Random random = new Random(seed);
+		for (int n = 0; n < 1500; n++) {
+			double[] from = {random.nextGaussian(), random.nextGaussian(), random.nextGaussian()};
+			double[] to = {random.nextDouble() * 80 - 40, random.nextDouble() * 80 - 40, random.nextDouble() * 80 - 40};
+			double length = Math.sqrt(from[0] * from[0] + from[1] * from[1] + from[2] * from[2]);
+			for (int k = 0; k < 3; k++) {
+				from[k] *= 400.0 / length;
+			}
+			double nearest = Double.MAX_VALUE;
+			Polygon hit = null;
+			for (Polygon p : polygons) {
+				double t = meet(p, from, to);
+				if (t < nearest) {
+					nearest = t;
+					hit = p;
+				}
+			}
+			assertTrue(hit != null, "a ray went through the planet");
+			double toward = (to[0] - from[0]) * hit.nx + (to[1] - from[1]) * hit.ny + (to[2] - from[2]) * hit.nz;
+			assertTrue(toward < 0.0, "a ray met the inside of the ground first");
 		}
 	}
 
@@ -85,6 +117,10 @@ class SurfaceMeshTest {
 			assertTrue(n[0] * p.nx + n[1] * p.ny + n[2] * p.nz > 0.0);
 			assertEquals(1.0, Math.sqrt(p.nx * p.nx + p.ny * p.ny + p.nz * p.nz), 1.0E-9);
 		}
+	}
+
+	private static boolean onTheCube(Polygon p) {
+		return Math.abs(p.nx * p.corners[0] + p.ny * p.corners[1] + p.nz * p.corners[2] - HALF) < 1.0E-9 && Math.abs(p.nx) + Math.abs(p.ny) + Math.abs(p.nz) == 1.0;
 	}
 
 	private static double area(Polygon p) {

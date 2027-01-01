@@ -5,6 +5,7 @@ import static dev.cubismspace.test.client.SpaceVisit.in;
 import static dev.cubismspace.test.client.SpaceVisit.shot;
 
 import dev.cubismspace.Space;
+import dev.cubismspace.client.PlanetPicture;
 import dev.cubismspace.link.CubismLink;
 import dev.cubismspace.test.client.SpaceVisit.Step;
 import java.util.ArrayList;
@@ -58,6 +59,45 @@ final class PictureSteps {
 		}
 		home(steps);
 		return steps;
+	}
+
+	/** What a player builds on the up face and beside an edge on the east face, and how it looks from space after the player left. */
+	static List<Step> built() {
+		List<Step> steps = new ArrayList<>();
+		steps.add(new Step(100, "home", mc -> {
+			mc.options.hideGui = true;
+			command(mc, "gamemode spectator");
+			command(mc, "gamerule doDaylightCycle false");
+			command(mc, "time set 6000");
+			command(mc, "execute in minecraft:overworld run tp @s 60 330 60");
+		}));
+		steps.add(new Step(200, "a tower and a lake", mc -> {
+			command(mc, "fill 100 200 100 107 320 107 minecraft:red_concrete");
+			command(mc, "fill 20 260 20 59 260 59 minecraft:stone");
+			command(mc, "fill 20 261 20 59 261 59 minecraft:water");
+			command(mc, "fill 30 262 30 41 262 41 minecraft:yellow_concrete");
+		}));
+		steps.add(new Step(40, "go", mc -> command(mc, "execute in cubismspace:space run tp @s 0 2000 0")));
+		steps.add(new Step(6000, mc -> mc.level.dimension() == Space.LEVEL && hasMap(mc.getSingleplayerServer()), "the map is made", mc -> {
+		}));
+		Vec3 near = new Vec3(600.0, 850.0, 600.0);
+		look(steps, "b_first", near, new Vec3(0.0, HALF, 0.0));
+		steps.add(new Step(100, "after a while", mc -> log()));
+		look(steps, "b_near", near, new Vec3(60.0, HALF, 60.0));
+		steps.add(new Step(5, "near", mc -> log()));
+		for (int distance : new int[] {1200, 5000}) {
+			look(steps, "b_" + distance, near.normalize().scale(HALF + distance), Vec3.ZERO);
+			steps.add(new Step(60, "after " + distance, mc -> {
+				log();
+				shot(mc, "b_" + distance);
+			}));
+		}
+		home(steps);
+		return steps;
+	}
+
+	private static void log() {
+		SpaceVisit.LOGGER.info("VISIT {}", PlanetPicture.describe());
 	}
 
 	private static void start(List<Step> steps) {

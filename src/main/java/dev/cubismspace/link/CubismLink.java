@@ -3,12 +3,14 @@ package dev.cubismspace.link;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.time.CubeTime;
 import dev.cubism.worldgen.PlanetMap;
+import dev.cubismspace.geometry.CubeFace;
 import dev.cubismspace.geometry.PortalCube;
 import dev.cubismspace.geometry.Surface;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +46,10 @@ public final class CubismLink {
 		return new Matrix3f(sun.cross(axis, new Vector3f()), sun, axis);
 	}
 
+	/** A chunk of a level as a part of a face: its lowest corner, in blocks from the middle of the face. */
+	public record FaceChunk(CubeFace face, int u, int v) {
+	}
+
 	/** A planet with its portals. Positions "from the center" have the axes of the up face, as the space dimension has. */
 	public static final class Planet {
 		private final SeamLayout layout;
@@ -61,6 +67,20 @@ public final class CubismLink {
 		/** Half the width of the planet. */
 		public int half() {
 			return this.layout.radius;
+		}
+
+		/** Where a chunk lies on the planet, or null for a chunk of near space or of none. */
+		public @Nullable FaceChunk faceChunk(ChunkPos chunk) {
+			int region = this.layout.regionAt(chunk.getMinBlockX(), chunk.getMinBlockZ());
+			if (region < 0 || region == SeamLayout.SPACE) {
+				return null;
+			}
+			return new FaceChunk(CubeFace.values()[region], chunk.getMinBlockX() - this.layout.offsetX(region), chunk.getMinBlockZ());
+		}
+
+		/** The height over the surface, as in a {@link Surface}, of the top of a block at a stored Y of a face. */
+		public int heightOfTop(int y) {
+			return y + 1 - this.layout.surfaceY;
 		}
 
 		/**

@@ -16,7 +16,7 @@ public final class CubismSpaceClient {
 	public CubismSpaceClient(IEventBus modBus) {
 		modBus.addListener((RegisterDimensionSpecialEffectsEvent event) -> event.register(Space.ID, new SpaceEffects()));
 		modBus.addListener(PlanetShaders::register);
-		ClientPictures.onReceive(PlanetPicture::set);
+		ClientPictures.receiver(PlanetPicture.RECEIVER);
 		NeoForge.EVENT_BUS.addListener(SpaceSwimming::onInput);
 		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> PlanetPicture.clear());
 	}

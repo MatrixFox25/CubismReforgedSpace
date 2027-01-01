@@ -37,4 +37,62 @@ public record Surface(int half, double[] borders, short[] heights, int[] colors)
 	public int index(CubeFace face, int i, int j) {
 		return (face.ordinal() * this.cells() + i) * this.cells() + j;
 	}
+
+	/** The index of the column at a place of a face, or of the nearest one for a place past the grid. */
+	public int at(CubeFace face, double u, double v) {
+		return this.index(face, this.cell(u), this.cell(v));
+	}
+
+	private int cell(double at) {
+		int found = Arrays.binarySearch(this.borders, at);
+		return Math.clamp(found >= 0 ? found : -found - 2, 0, this.cells() - 1);
+	}
+
+	/** The lowest height of all columns. */
+	public int lowest() {
+		int lowest = Short.MAX_VALUE;
+		for (short height : this.heights) {
+			lowest = Math.min(lowest, height);
+		}
+		return lowest;
+	}
+
+	/** A whole face. */
+	public Patch patch(CubeFace face) {
+		return this.patch(face, this.borders[0], this.borders[0], this.borders[this.cells()] - this.borders[0]);
+	}
+
+	/** The columns in a square of a face that starts at (u, v), cut at its sides, or null when there are none. */
+	public Patch patch(CubeFace face, double u, double v, double size) {
+		double[] us = this.between(u, u + size);
+		double[] vs = this.between(v, v + size);
+		if (us.length < 2 || vs.length < 2) {
+			return null;
+		}
+		int width = vs.length - 1;
+		short[] heights = new short[(us.length - 1) * width];
+		int[] colors = new int[heights.length];
+		for (int i = 0; i + 1 < us.length; i++) {
+			for (int j = 0; j < width; j++) {
+				int from = this.at(face, (us[i] + us[i + 1]) / 2.0, (vs[j] + vs[j + 1]) / 2.0);
+				heights[i * width + j] = this.heights[from];
+				colors[i * width + j] = this.colors[from];
+			}
+		}
+		return new Patch(face, us, vs, heights, colors);
+	}
+
+	private double[] between(double from, double to) {
+		double start = Math.max(from, this.borders[0]);
+		double end = Math.min(to, this.borders[this.cells()]);
+		if (start >= end) {
+			return new double[0];
+		}
+		double[] inside = Arrays.stream(this.borders).filter(border -> border > start && border < end).toArray();
+		double[] all = new double[inside.length + 2];
+		all[0] = start;
+		System.arraycopy(inside, 0, all, 1, inside.length);
+		all[all.length - 1] = end;
+		return all;
+	}
 }

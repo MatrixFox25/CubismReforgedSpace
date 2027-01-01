@@ -4,8 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Turns a {@link Surface} into flat polygons: the top of each column, a wall where the column beside it is lower, and the cut
- * where a column meets the next face. Two faces meet at the plane between them, where the height equals the distance from the
+ * Turns a {@link Patch} into flat polygons: the top of each column, a wall where the column beside it is lower, and the cut
+ * where a column meets the next face. At the sides of the patch the walls go down to the bottom. So no gap shows to the patch
+ * beside it, whatever its detail is, and the other patch hides what is too much. Two faces meet at the plane between them, where the height equals the distance from the
  * middle of the face. Each face keeps only what lies on its own side, as the blocks of the world do.
  */
 public final class SurfaceMesh {
@@ -17,51 +18,52 @@ public final class SurfaceMesh {
 
 	private static final double SQRT_HALF = Math.sqrt(0.5);
 
-	private final Surface surface;
+	private final Patch patch;
+	private final int half;
 	private final Sink sink;
 	/** Under the lowest ground, where nothing shows. */
 	private final double bottom;
 
-	public static void build(Surface surface, Sink sink) {
-		SurfaceMesh mesh = new SurfaceMesh(surface, sink);
-		for (CubeFace face : CubeFace.values()) {
-			mesh.face(face);
-		}
-	}
-
-	private SurfaceMesh(Surface surface, Sink sink) {
-		this.surface = surface;
-		this.sink = sink;
-		int lowest = 0;
-		for (short height : surface.heights()) {
-			lowest = Math.min(lowest, height);
-		}
-		this.bottom = Math.max(surface.half() + lowest - 1.0, 0.0);
-	}
-
-	private void face(CubeFace face) {
-		int cells = this.surface.cells();
-		double[] borders = this.surface.borders();
-		for (int i = 0; i < cells; i++) {
-			for (int j = 0; j < cells; j++) {
-				this.column(face, i, j, borders[i], borders[i + 1], borders[j], borders[j + 1]);
+	/**
+	 * @param half   half the width of the planet
+	 * @param lowest the height down to which the sides go: under all ground that can be beside this patch
+	 */
+	public static void build(Patch patch, int half, int lowest, Sink sink) {
+		SurfaceMesh mesh = new SurfaceMesh(patch, half, Math.max(half + Math.min(lowest, patch.lowest()) - 1.0, 0.0), sink);
+		for (int i = 0; i + 1 < patch.u().length; i++) {
+			for (int j = 0; j + 1 < patch.v().length; j++) {
+				mesh.column(i, j, patch.u()[i], patch.u()[i + 1], patch.v()[j], patch.v()[j + 1]);
 			}
 		}
 	}
 
-	private void column(CubeFace face, int i, int j, double u0, double u1, double v0, double v1) {
-		double top = this.top(face, i, j);
+	/** A whole planet at once. */
+	public static void build(Surface surface, Sink sink) {
+		for (CubeFace face : CubeFace.values()) {
+			build(surface.patch(face), surface.half(), surface.lowest(), sink);
+		}
+	}
+
+	private SurfaceMesh(Patch patch, int half, double bottom, Sink sink) {
+		this.patch = patch;
+		this.half = half;
+		this.bottom = bottom;
+		this.sink = sink;
+	}
+
+	private void column(int i, int j, double u0, double u1, double v0, double v1) {
+		CubeFace face = this.patch.face();
+		double top = this.top(i, j);
 		// The nearest corner to the middle of the face. A column with even that past the diagonal is part of another face.
 		if (Math.max(nearest(u0, u1), nearest(v0, v1)) >= top) {
 			return;
 		}
-		int color = this.surface.colors()[this.surface.index(face, i, j)];
+		int color = this.patch.colors()[this.patch.index(i, j)];
 		this.emit(face, color, 0, 1, 0, new double[][] {{u0, top, v0}, {u0, top, v1}, {u1, top, v1}, {u1, top, v0}});
-		int last = this.surface.cells() - 1;
-		this.wall(face, color, top, i < last ? this.top(face, i + 1, j) : top, 1, 0, u1, v0, v1);
-		this.wall(face, color, top, i > 0 ? this.top(face, i - 1, j) : top, -1, 0, u0, v0, v1);
-		this.wall(face, color, top, j < last ? this.top(face, i, j + 1) : top, 0, 1, v1, u0, u1);
-		this.wall(face, color, top, j > 0 ? this.top(face, i, j - 1) : top, 0, -1, v0, u0, u1);
+		this.wall(face, color, top, i + 2 < this.patch.u().length ? this.top(i + 1, j) : this.bottom, 1, 0, u1, v0, v1);
+		this.wall(face, color, top, i > 0 ? this.top(i - 1, j) : this.bottom, -1, 0, u0, v0, v1);
+		this.wall(face, color, top, j + 2 < this.patch.v().length ? this.top(i, j + 1) : this.bottom, 0, 1, v1, u0, u1);
+		this.wall(face, color, top, j > 0 ? this.top(i, j - 1) : this.bottom, 0, -1, v0, u0, u1);
 		this.cut(face, color, top, 1, 0, u0, u1, v0, v1);
 		this.cut(face, color, top, -1, 0, -u1, -u0, v0, v1);
 		this.cut(face, color, top, 0, 1, v0, v1, u0, u1);
@@ -73,8 +75,8 @@ public final class SurfaceMesh {
 		return from > 0.0 ? from : to < 0.0 ? -to : 0.0;
 	}
 
-	private double top(CubeFace face, int i, int j) {
-		return this.surface.half() + this.surface.heights()[this.surface.index(face, i, j)];
+	private double top(int i, int j) {
+		return this.half + this.patch.heights()[this.patch.index(i, j)];
 	}
 
 	/** The side of a column toward (du, dv), at {@code at} on that axis and from {@code from} to {@code to} on the other one. */

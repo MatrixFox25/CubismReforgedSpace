@@ -173,10 +173,12 @@ then from Distant Horizons.
 
 **So far:** the stars, the sun and the planet from Cubism's map show in space, with day, night and air. Just inside and just
 outside a portal, over the up, east and down faces, the ground, the sun and the stars have the same place, size and side. The
-air still looks different there. Still to do: detail, saved chunks, Distant Horizons, change 3 of Cubism and all measurements.
+air still looks different there. Chunks that the game saved show in detail, in columns from 2 blocks on, and a tower and a lake
+show within seconds after the player left. One explored face of a Tiny cube takes 14 MB of meshes. Still to do: Distant
+Horizons, change 3 of Cubism and the other measurements.
 
-**Found on the way:** on a dedicated server the land is black, in space and in Cubism's near space. See trap 17 in
-docs/cubism-integration.md.
+**Found on the way:** on a dedicated server the land was black, in space and in Cubism's near space. Cubism's pull request 21
+solves it. See trap 17 in docs/cubism-integration.md.
 
 Done when
 - [ ] Screenshots from 600, 1200, 5000 and 50,000 blocks look right, and no line shows between tiles of different detail.
@@ -372,6 +374,7 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
 | 10 | Do not kick a player who falls for a long time over a cube | Milestone 3 |
+| 11 | Give the map of the planet its land colors on a dedicated server | Milestone 4 |
 
 Useful later: a small public API, and published builds.
 

@@ -1,6 +1,6 @@
 package dev.cubismspace;
 
-import dev.cubismspace.picture.PictureSender;
+import dev.cubismspace.picture.PictureServer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -15,7 +15,7 @@ public final class CubismSpace {
 	public CubismSpace(IEventBus modBus) {
 		Weightlessness.register(NeoForge.EVENT_BUS);
 		RoundTrip.register(NeoForge.EVENT_BUS);
-		PictureSender.register(modBus, NeoForge.EVENT_BUS);
+		PictureServer.register(modBus, NeoForge.EVENT_BUS);
 		LOGGER.info("Cubism Reforged: Space loaded");
 	}
 }

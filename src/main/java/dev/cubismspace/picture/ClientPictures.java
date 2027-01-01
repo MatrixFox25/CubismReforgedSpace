@@ -1,21 +1,26 @@
 package dev.cubismspace.picture;
 
 import dev.cubismspace.geometry.Surface;
-import java.util.function.Consumer;
+import org.jetbrains.annotations.Nullable;
 
 /** Hands what the server sent to the drawing code, without naming a client class here, which a dedicated server loads. */
-public final class ClientPictures {
-	private static Consumer<Surface> receiver = surface -> {
-	};
+public interface ClientPictures {
+	void surface(Surface surface);
 
-	public static void onReceive(Consumer<Surface> to) {
-		receiver = to;
+	void tile(TilePayload tile);
+
+	static void receiver(ClientPictures to) {
+		Holder.receiver = to;
 	}
 
-	static void receive(Surface surface) {
-		receiver.accept(surface);
+	static @Nullable ClientPictures receiver() {
+		return Holder.receiver;
 	}
 
-	private ClientPictures() {
+	final class Holder {
+		private static @Nullable ClientPictures receiver;
+
+		private Holder() {
+		}
 	}
 }
