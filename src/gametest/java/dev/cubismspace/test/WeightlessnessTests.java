@@ -34,6 +34,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class WeightlessnessTests {
 	private static final String EMPTY = "empty";
 	private static final int TICKS = 60;
+	/** High over the up face. Tests run at random places, and some of those lie in the space of Cubism, where nothing falls. */
+	private static final BlockPos HOME = new BlockPos(2, 250, 8);
 
 	@GameTest(template = EMPTY, timeoutTicks = 400)
 	public static void everythingStaysUp(GameTestHelper helper) {
@@ -50,20 +52,21 @@ public final class WeightlessnessTests {
 				CompoundTag saved = pig.saveWithoutId(new CompoundTag());
 				helper.assertFalse(saved.contains("NoGravity"), "the pig is saved without gravity");
 				helper.assertTrue(((LivingEntity) pig).getAttribute(Attributes.GRAVITY).getModifiers().isEmpty(), "the gravity of the pig is changed");
-				// High over the place of the test. In a row, as things come to rest on a boat, and inside its chunk, as only that one
-				// surely ticks.
-				BlockPos test = helper.absolutePos(new BlockPos(0, 40, 0));
-				Vec3 home = Vec3.atCenterOf(new ChunkPos(test).getBlockAt(2, test.getY(), 8));
-				List<Entity> back = new ArrayList<>();
-				for (Entity entity : entities) {
-					back.add(entity.changeDimension(new DimensionTransition(helper.getLevel(), home.add(3.0 * back.size(), 0.0, 0.0), Vec3.ZERO, 0.0F, 0.0F, DimensionTransition.DO_NOTHING)));
-				}
-				helper.runAfterDelay(10, () -> {
-					for (Entity entity : back) {
-						helper.assertTrue(entity.getY() < home.y - 1.0, name(entity) + " does not fall at home, Y " + (entity.getY() - home.y));
-						entity.discard();
+				Vec3 home = HOME.getCenter();
+				whenTicking(helper, helper.getLevel(), home, () -> {
+					List<Entity> back = new ArrayList<>();
+					// In a row, as things come to rest on a boat.
+					for (Entity entity : entities) {
+						back.add(entity.changeDimension(new DimensionTransition(helper.getLevel(), home.add(3.0 * back.size(), 0.0, 0.0), Vec3.ZERO, 0.0F, 0.0F,
+							DimensionTransition.DO_NOTHING)));
 					}
-					done(helper, at);
+					helper.runAfterDelay(10, () -> {
+						for (Entity entity : back) {
+							helper.assertTrue(entity.getY() < home.y - 1.0, name(entity) + " does not fall at home, Y " + (entity.getY() - home.y));
+							entity.discard();
+						}
+						done(helper, at);
+					});
 				});
 			});
 		});
@@ -98,9 +101,9 @@ public final class WeightlessnessTests {
 	public static void sandStaysABlock(GameTestHelper helper) {
 		ServerLevel space = space(helper);
 		BlockPos at = new BlockPos(1072, 100, 8);
-		inSpace(helper, at.getCenter(), () -> {
+		BlockPos home = HOME.above(20);
+		inSpace(helper, at.getCenter(), () -> whenTicking(helper, helper.getLevel(), home.getCenter(), () -> {
 			space.setBlockAndUpdate(at, Blocks.SAND.defaultBlockState());
-			BlockPos home = helper.absolutePos(new BlockPos(0, 40, 0));
 			helper.getLevel().setBlockAndUpdate(home, Blocks.SAND.defaultBlockState());
 			helper.runAfterDelay(20, () -> {
 				helper.assertTrue(space.getBlockState(at).is(Blocks.SAND), "the sand in space fell");
@@ -108,7 +111,7 @@ public final class WeightlessnessTests {
 				space.removeBlock(at, false);
 				done(helper, at.getCenter());
 			});
-		});
+		}));
 	}
 
 	/** On a server without allow-flight. The count of vanilla must not go on either, or the player is kicked when it is home again. */
@@ -182,28 +185,30 @@ public final class WeightlessnessTests {
 		return EntityType.getKey(entity.getType()).getPath();
 	}
 
-	/** Runs the task when entities tick there. */
 	private static void inSpace(GameTestHelper helper, Vec3 at, Runnable task) {
-		ServerLevel space = space(helper);
-		ChunkPos chunk = new ChunkPos(BlockPos.containing(at));
-		space.setChunkForced(chunk.x, chunk.z, true);
-		whenTicking(helper, space, at, task);
+		whenTicking(helper, space(helper), at, task);
 	}
 
-	private static void whenTicking(GameTestHelper helper, ServerLevel space, Vec3 at, Runnable task) {
+	/** Keeps the chunk loaded, and runs the task when entities tick in it. */
+	private static void whenTicking(GameTestHelper helper, ServerLevel level, Vec3 at, Runnable task) {
+		force(level, at, true);
 		helper.runAfterDelay(1, () -> {
-			if (space.isPositionEntityTicking(BlockPos.containing(at))) {
+			if (level.isPositionEntityTicking(BlockPos.containing(at))) {
 				task.run();
 			} else {
-				whenTicking(helper, space, at, task);
+				whenTicking(helper, level, at, task);
 			}
 		});
 	}
 
 	private static void done(GameTestHelper helper, Vec3 at) {
-		ChunkPos chunk = new ChunkPos(BlockPos.containing(at));
-		space(helper).setChunkForced(chunk.x, chunk.z, false);
+		force(space(helper), at, false);
 		helper.succeed();
+	}
+
+	private static void force(ServerLevel level, Vec3 at, boolean forced) {
+		ChunkPos chunk = new ChunkPos(BlockPos.containing(at));
+		level.setChunkForced(chunk.x, chunk.z, forced);
 	}
 
 	private static ServerLevel space(GameTestHelper helper) {

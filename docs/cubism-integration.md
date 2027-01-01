@@ -84,6 +84,8 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
    when the system property `cubism.gametest.cube` is `true`, and that code is in its normal jar.
    The test server ends **without an error when it finds no tests**. It picks them by `templateNamespace`, so a test that
    borrows a structure of another mod is left out without a word.
+   It runs at a random place. With a cube as the overworld, that place is at times in Cubism's space region, where nothing
+   falls. Use a fixed place over the up face for anything that needs gravity.
 4. **World border.** The border of the overworld is copied to every other dimension, with the same size.
 5. **The flat generator reports a bottom of Y 0**, whatever the dimension says. Use the noise generator.
 6. **Names.** Cubism treats a dimension type as a cube when its namespace is `cubism` and its path starts with
