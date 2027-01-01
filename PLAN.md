@@ -135,21 +135,36 @@ Found: on such a server, vanilla also kicks for a long fall. See milestone 3, an
 Not checked: how it feels to play, boats and other vehicles that a player steers in space, and how long arrows that missed stay
 in a loaded chunk. Nothing removes them.
 
-## Milestone 3: The round trip
+## Milestone 3: The round trip. Done, 2027-01-01, except for the pin of Cubism
 
 Add the geometry and the Cubism link. A player who passes the place of a portal is simply moved, with the vanilla loading
 screen. Milestone 5 replaces this.
 
 Done when
-- [ ] Unit tests cover all cube sizes and all six faces, edges and corners: a player arrives at the same place relative to
+- [x] Unit tests cover all cube sizes and all six faces, edges and corners: a player arrives at the same place relative to
       the planet, both ways.
-- [ ] From each of the six faces of a Tiny cube, a creative player flies up, arrives, and returns over the same face.
-- [ ] On a server with `allow-flight=false`, a survival player who falls home is not kicked. Vanilla kicks for any fall of more
-      than 80 ticks, about 160 blocks. Where to solve it, here or in Cubism, is open.
-- [ ] A survival player gets to space with an elytra and rockets, and the number of rockets is written down.
-- [ ] **The overworld unloads.** With `spawnChunkRadius` 0 and nobody left there, the number of loaded overworld chunks goes
+- [x] From each of the six faces of a Tiny cube, a creative player flies up, arrives, and returns over the same face.
+- [x] On a server with `allow-flight=false`, a survival player who falls home is not kicked. Vanilla kicks for any fall of more
+      than 80 ticks, about 160 blocks. This needs Cubism's pull request 18, which the pinned commit does not have yet.
+- [x] A survival player gets to space with an elytra and rockets, and the number of rockets is written down.
+- [x] **The overworld unloads.** With `spawnChunkRadius` 0 and nobody left there, the number of loaded overworld chunks goes
       to zero, and stays there for ten minutes. With the default rule, only the spawn chunks stay. If Cubism holds chunks,
       write down which.
+
+**Rockets** from a hill on a Tiny cube to space, 685 blocks straight up in 24 seconds: 18 with a flight duration of 1, 12
+with 2, 10 with 3. The fall home takes 13 seconds and kills.
+
+**Unloading**, on a Tiny cube with one player and a view of 10 chunks (`./gradlew runUnload`):
+
+| `spawnChunkRadius` | Chunks when the player leaves | 11 ticks later | After 73 ticks | For the rest of ten minutes |
+|---|---|---|---|---|
+| 0 | 7,758 | 6,773 | 0 | 0 |
+| 2, the default | 6,546 | 4,649 | 841, the spawn chunks | 841 |
+
+Cubism holds chunks for about three seconds after the player has left, by its tickets for chunks across edges. Nothing stays.
+The ten minutes were 12,000 ticks at full speed, with a player without a client.
+
+Not checked: other sizes than Tiny in a game, two players at once, and riders. A rider does not cross.
 
 ## Milestone 4: The planet from far away
 
@@ -349,6 +364,7 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 7 | Local time for every cube with a sky. Now it goes by the name of the overworld's dimension type. Cubism's sky needs it, and with it the view of the planet from near space | Milestone 9 |
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
+| 10 | Do not kick a player who falls for a long time over a cube | Milestone 3 |
 
 Useful later: a small public API, and published builds.
 

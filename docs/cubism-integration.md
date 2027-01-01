@@ -53,7 +53,7 @@ None of this is a promised API. All of it is `public` today.
 | Is this level a cube? What is its layout? | `SeamLayout.of(Level)`, null when it is not a cube. Works on the server and the client |
 | Is the player in Cubism's space? | `SeamLayout.inSpace`, or `regionAt` compared with `SeamLayout.SPACE` |
 | Position from the cube center | `SeamLayout.cubeOffset(region, x, y, z)`, for the middle of the body |
-| Back from there to a stored position | `SeamLayout.cubeToStorage`. It picks a face or space by itself. Its input is shifted by half a block from `cubeOffset`, so test the round trip |
+| Back from there to a stored position | `SeamLayout.cubeToStorage`. It picks a face or space by itself. Its input is shifted by half a block from `cubeOffset`. `CubismLinkTest` checks the round trip |
 | Where gravity ends | `layout.gravity.exosphereRadius()`. The 120-block fade is a **private** constant. `spacePull` returns null once the pull is gone, so a test can check a copy of it |
 | Is the player locked by Steadfast? | `GravityLock.locked(Entity)` |
 | Direction of the sun | `CubeTime.sunDirection(ticks)` with `CubeTime.clockTicks(level)` |
@@ -76,9 +76,9 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
    keep it.
 2. **Kicked for floating.** With `allow-flight=false`, vanilla kicks a survival player with no block around for 80 ticks,
    unless the player has no gravity. **A plain fall counts too**: the check for sinking never works, so a fall of more than
-   about 160 blocks is a kick. A test player that fell 80 ticks was kicked. That matters for the way home, in milestone 3.
-   The count also goes on while there is no gravity, and then kicks the player in the first tick at home. So the add-on
-   and change 5 of Cubism both make the player count as not floating in space, which ends the count.
+   about 160 blocks is a kick. The count also goes on while there is no gravity, and then kicks the player in the first tick
+   at home. So the add-on makes a player count as not floating in space, and Cubism does the same in its near space. Its
+   pull request 18, which is not in the pinned commit yet, does it for a player who falls too.
 3. **Game tests have no data dimensions.** `GameTestServer` builds its world from the preset with an empty dimension
    registry. A mixin in the test mod of this add-on (`src/gametest`) puts the space dimension in. Cubism turns the test world into a cube
    when the system property `cubism.gametest.cube` is `true`, and that code is in its normal jar.
@@ -90,7 +90,8 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 5. **The flat generator reports a bottom of Y 0**, whatever the dimension says. Use the noise generator.
 6. **Names.** Cubism treats a dimension type as a cube when its namespace is `cubism` and its path starts with
    `cube_overworld`. It treats noise settings as a cube by their id. Keep everything in the add-on's namespace.
-7. **The travel event can be cancelled.** `changeDimension` then returns null. Do not try again every tick.
+7. **The travel event can be cancelled.** `changeDimension` then returns null. Do not try again every tick. The add-on
+   starts the portal cooldown of the player first, so the next try comes 10 ticks later.
 8. **Attribute changes stay on a player.** The same server player object goes on into the next dimension. The add-on changes
    no attribute: it answers 0 when an entity in space asks for its gravity.
 9. **The far plane of the camera is four times the render distance.** At 2 chunks that is 128 blocks, closer than the planet.
@@ -104,6 +105,13 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 12. **The weather of the overworld counts in every dimension.** The biome of space keeps the rain away, but a storm at home
     still dims the light there. The client gets the strength of the rain from the server while it fades, so setting it back
     on the client would flicker.
+13. **The place of a player during its tick is a guess.** The server moves the player by its own reckoning in the player tick,
+    and takes that back at the end. `PlayerTickEvent.Post` comes before that, and a place read there is off by up to a step.
+    `EntityTickEvent.Post` comes after it. The movement that the client sent is `getKnownMovement`.
+14. **Creative flight in near space keeps its own up.** It is the last one from before, not "away from the planet". After a
+    change of dimension that is Y. So jump and sneak do not lead away from a side face or toward it there.
+15. **The loading screen releases all keys.** The game reads the keyboard again after it, so a player notices nothing, but a
+    scripted client has to press its keys again.
 
 ## What keeps the overworld loaded
 
