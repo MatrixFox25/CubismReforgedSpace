@@ -269,6 +269,7 @@ Decided by the user, 2026-12-31:
 | Do propellers work in space? | Yes, with about a quarter of their push at the ground |
 | Does a deck pull its crew down in space? | Yes |
 | Start with the trials? | Yes, after the design is in a pull request |
+| How large is the Moon? | 24 chunks. With 16, the seed of trial C had no village there |
 
 Immersive Portals Revamped follows from the first answer. DESIGN.md says why.
 
@@ -278,7 +279,6 @@ Still open. Work can start without answers.
 |---|---|---|---|
 | 6 | With Ad Astra, should space hurt a player without a space suit? | Yes, as in Ad Astra's orbits | Milestone 10 |
 | 8 | Are the places and the cruise factor in DESIGN.md right? | Yes, tune later | Milestone 7 |
-| 10 | Should the Moon have 24 chunks and not 16? With the seed of trial C, a Moon of 16 had no village and one of 24 had three. It cannot change later in a world | 24 | Milestone 9 |
 | 9 | Should rockets still matter, when ships can fly to space? | They are the quick early way for one player | Milestone 12 |
 
 ## Main risks
