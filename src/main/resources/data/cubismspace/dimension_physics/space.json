@@ -1,0 +1,8 @@
+{
+	"dimension": "cubismspace:space",
+	"priority": 500,
+	"base_gravity": [0.0, 0.0, 0.0],
+	"pressure_function": [
+		{"altitude": 0.0, "value": 0.25, "slope": 0.0}
+	]
+}

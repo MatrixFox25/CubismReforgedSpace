@@ -53,7 +53,26 @@ repositories {
 	}
 }
 
+configurations {
+	shipJars {
+		transitive = false
+	}
+}
+def unpackInner = tasks.register('unpackInner', Sync) {
+	configurations.shipJars.elements.get().each {
+		from(zipTree(it)) {
+			include 'META-INF/jarjar/*.jar'
+			eachFile { path = name }
+			includeEmptyDirs = false
+		}
+	}
+	into layout.buildDirectory.dir('inner')
+}
+
 dependencies {
+	shipJars "maven.modrinth:sable:${sable_version}"
+	shipJars "maven.modrinth:create:${create_version}"
+	shipJars "maven.modrinth:create-aeronautics:${aeronautics_version}"
 	// The mod project of the included build, see settings.gradle.
 	implementation 'dev.cubism:neoforge'
 	// The portals. A jar of your own can take its place.
@@ -63,6 +82,25 @@ dependencies {
 	compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 	if (providers.gradleProperty('distanthorizons').present) {
 		runtimeOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+	}
+
+	// Optional. Only the Ship link and the tests of ships name them.
+	def ships = ["maven.modrinth:sable:${sable_version}", "maven.modrinth:create:${create_version}", "maven.modrinth:create-aeronautics:${aeronautics_version}"]
+	ships.each {
+		compileOnly it
+		gametestCompileOnly it
+		if (providers.gradleProperty('ships').present) {
+			runtimeOnly it
+		}
+	}
+	// The mods hold some of their classes in jars of their own.
+	compileOnly fileTree(layout.buildDirectory.dir('inner')) {
+		include '*.jar'
+		builtBy unpackInner
+	}
+	gametestCompileOnly fileTree(layout.buildDirectory.dir('inner')) {
+		include '*.jar'
+		builtBy unpackInner
 	}
 
 	// The unit tests, which need no game. The same version as in Cubism.
