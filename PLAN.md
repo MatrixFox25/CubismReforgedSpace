@@ -273,7 +273,7 @@ Done when
 - [x] The server is stopped by force while a ship is halfway through a portal. After the start there is exactly one ship.
 - [x] A ship of 200, 2000 and 10,000 blocks: the time of the longest tick and frame at the crossing is written down.
 
-Results, with the changes 1, 2 and 4 of Cubism that are not in the pinned commit yet, on a Tiny cube:
+Results, with the changes 1, 2 and 4 of Cubism that are not in the pinned commit yet (its pull requests 27 to 29), on a Tiny cube:
 
 | Ship | To space | Back on the ground | How high it gets |
 |---|---|---|---|
@@ -295,8 +295,8 @@ These are from one flight out and back each, on a machine without a graphics car
 
 - **The view:** in flights over the up, east and down faces, over an edge, with the deck across the portal and on a ship that
   turns, the eye of a standing player moves by at most 0.013 blocks against the ship from one frame to the next, and turns by
-  less than 0.1 degrees. That was measured in every frame, in place of a recording. In a seat it is steadier still, but **in about
-  one of six flights from a seat, one frame is off by about a block** along the way of the ship. Immersive Portals moves the
+  at most 0.11 degrees. That was measured in every frame, in place of a recording. In a seat it is steadier still, but **in about
+  one of five crossings in a seat, one frame is off by about a block** along the way of the ship. Immersive Portals moves the
   seated player in the middle of a frame. To be looked at on a real graphics card, where a frame is ten times shorter.
 - **From outside:** the ship moved on without a jump in three of four crossings. In the other, the very first one of that world,
   it stood for a moment and then caught up, as the server paused. One client watched, with a sheep in the seat of the ship. Two real
