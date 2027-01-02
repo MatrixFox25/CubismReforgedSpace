@@ -8,6 +8,7 @@
 		"CrewEntityMixin",
 		"CrewItemMixin",
 		"CrewLivingMixin",
+		"CrewPlayerMixin",
 		"EntitySubLevelUtilMixin",
 		"SubLevelEntityCollisionMixin"
 	],

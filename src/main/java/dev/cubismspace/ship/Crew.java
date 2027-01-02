@@ -10,15 +10,21 @@ import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.LivingE
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -170,16 +176,19 @@ public final class Crew {
 				footing.pull = Vec3.ZERO;
 			}
 		}
-		// Once all of the ship is through, Sable knows it again when the feet touch it.
-		if (footing.ship.getLevel() == entity.level() && (footing.carry == null || Sable.HELPER.getTrackingSubLevel(entity) == footing.ship)) {
-			footing.carry = null;
-			return;
-		}
 		Vec3 center = center(entity, footing).subtract(footing.shift);
 		Pose3dc from = again ? footing.ship.logicalPose() : footing.ship.lastPose();
 		Vector3d at = from.transformPositionInverse(new Vector3d(center.x, center.y, center.z));
 		footing.ship.logicalPose().transformPosition(at);
-		footing.carry = new Vec3(at.x - center.x, at.y - center.y, at.z - center.z);
+		Vec3 goes = new Vec3(at.x - center.x, at.y - center.y, at.z - center.z);
+		footing.split = split(entity, footing, Vec3.ZERO) || split(entity, footing, goes);
+		if (footing.ship.getLevel() == entity.level() && (Sable.HELPER.getTrackingSubLevel(entity) == footing.ship
+			|| footing.carry == null && (footing.placedOn == null || footing.placedOn == footing.ship))) {
+			// Once all of the ship is through, Sable knows it again when the feet touch it.
+			footing.carry = null;
+			return;
+		}
+		footing.carry = goes;
 		if (entity instanceof ItemEntity) {
 			// An item that lies on the ground does not move at all in most ticks.
 			entity.setOnGround(false);
@@ -189,14 +198,73 @@ public final class Crew {
 		}
 	}
 
+	/**
+	 * Whether an entity has its feet on one side of a portal and its eyes on the other. The eyes say in which level it is. The deck
+	 * under its feet is in the other one, where nothing collides with them.
+	 */
+	private static boolean split(Entity entity, Footing footing, Vec3 by) {
+		Level home = home(entity.level());
+		CubismLink.Planet planet = home == null ? null : CubismLink.planet(home);
+		if (planet == null) {
+			return false;
+		}
+		Vector3d feet = feet(entity, 0.0F, footing.orientation(1.0F));
+		Vec3 eyes = entity.getEyePosition().add(by);
+		Vec3 low = new Vec3(feet.x, feet.y, feet.z).add(by);
+		if (home == entity.level()) {
+			low = planet.fromCenter(low);
+			eyes = planet.fromCenter(eyes);
+		}
+		return low != null && eyes != null && planet.portals().holds(low.x, low.y, low.z) != planet.portals().holds(eyes.x, eyes.y, eyes.z);
+	}
+
+	private static @Nullable Level home(Level level) {
+		return level.dimension() == Space.LEVEL ? level(level, Level.OVERWORLD) : level;
+	}
+
 	private static void afterTick(Entity entity) {
 		Footing footing = footing(entity);
 		if (footing != null) {
-			boolean there = !footing.ship.isRemoved();
+			// A player can go through a portal in the middle of its tick, and has no footing behind it until the next one.
+			boolean there = !footing.ship.isRemoved() && footing.level == entity.level();
 			footing.place = there ? footing.fromShip(footing.ship.logicalPose(), center(entity, footing)) : null;
+			if (there) {
+				keepUp(entity, footing);
+				footing.feet = footing.place.subtract(0.0, entity.getBbHeight() / 2.0, 0.0);
+			}
 			footing.placedOn = footing.ship;
 			footing.placedAt = serverTick(entity);
 		}
+	}
+
+	/**
+	 * Holds up those who stand on a ship that is partly in the other level, at the height where they last stood on it. Nothing
+	 * collides with the feet of one who has them through a portal and the eyes not. And where two portals meet, Immersive Portals
+	 * leaves out the deck around those who touch both.
+	 */
+	private static void keepUp(Entity entity, Footing footing) {
+		double feet = footing.place.y - entity.getBbHeight() / 2.0;
+		boolean apart = footing.split || footing.ship.getLevel() != entity.level() || split(entity, footing, Vec3.ZERO);
+		if (entity.onGround() && !(apart && feet < footing.floor)) {
+			footing.floor = feet;
+			return;
+		}
+		if (!apart || !(feet <= footing.floor + 1.0E-3) || feet < footing.floor - 1.0 || !moves(entity)) {
+			return;
+		}
+		BoundingBox3ic box = footing.ship.getPlot().getBoundingBox();
+		Vec3 deck = new Vec3(footing.place.x + box.minX(), footing.floor + box.minY(), footing.place.z + box.minZ());
+		BlockPos pos = BlockPos.containing(deck.x, deck.y - 0.01, deck.z);
+		VoxelShape shape = footing.ship.getLevel().getBlockState(pos).getCollisionShape(footing.ship.getLevel(), pos);
+		if (shape.isEmpty() || pos.getY() + shape.max(Direction.Axis.Y) < deck.y - 0.01) {
+			return;
+		}
+		Quaterniondc turn = footing.orientation(1.0F);
+		entity.setPos(entity.position().add(footing.toLevel(turn, new Vec3(0.0, footing.floor - feet, 0.0))));
+		footing.place = new Vec3(footing.place.x, footing.place.y + footing.floor - feet, footing.place.z);
+		Vec3 velocity = footing.toDeck(turn, entity.getDeltaMovement());
+		entity.setDeltaMovement(footing.toLevel(turn, new Vec3(velocity.x, Math.max(0.0, velocity.y), velocity.z)));
+		entity.setOnGround(true);
 	}
 
 	/** The number of the tick of the server, or one that is never the same twice on a client, where no entity ticks twice. */
@@ -208,6 +276,31 @@ public final class Crew {
 	public static Vec3 carry(Entity entity, Vec3 own) {
 		Footing footing = footing(entity);
 		return footing == null || footing.carry == null || entity instanceof LivingEntity ? own : footing.carry;
+	}
+
+	/**
+	 * Whether a player has room on the ship to stand or to sneak, or null if it is not one of the crew. Sable holds an upright box
+	 * against the ship. On a deck that is turned, the player went down to crawl for a moment, or could not sneak.
+	 */
+	public static @Nullable Boolean fits(Player player, Pose pose) {
+		Footing footing = footing(player);
+		if (footing == null || footing.feet == null || footing.ship.isRemoved()) {
+			return null;
+		}
+		BoundingBox3ic box = footing.ship.getPlot().getBoundingBox();
+		EntityDimensions size = player.getDimensions(pose);
+		Vec3 feet = footing.feet.add(box.minX(), box.minY(), box.minZ());
+		// The feet are in the deck by a hair at times.
+		VoxelShape body = Shapes.create(size.makeBoundingBox(feet).deflate(0.01));
+		Level level = footing.ship.getLevel();
+		AABB around = body.bounds();
+		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(around.minX, around.minY - 1.0, around.minZ), BlockPos.containing(around.maxX, around.maxY, around.maxZ))) {
+			VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+			if (!shape.isEmpty() && Shapes.joinIsNotEmpty(shape.move(pos.getX(), pos.getY(), pos.getZ()), body, BooleanOp.AND)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** The ship that an entity stands on, or null. The one it stood on before comes first, but after one that its feet touch. */
@@ -230,7 +323,7 @@ public final class Crew {
 			return found;
 		}
 		// A ship on its way through a portal stays in the level that it came from until all of it is through.
-		Level home = entity.level().dimension() == Space.LEVEL ? level(entity.level(), Level.OVERWORLD) : entity.level();
+		Level home = home(entity.level());
 		CubismLink.Planet around = home == null ? null : CubismLink.planet(home);
 		if (around == null) {
 			return null;

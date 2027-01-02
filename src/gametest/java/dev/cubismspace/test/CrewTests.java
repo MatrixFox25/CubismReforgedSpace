@@ -110,14 +110,14 @@ public final class CrewTests {
 		level.addFreshEntity(entity);
 	}
 
-	/** A place in the blocks of a ship, from the middle of the top of its deck. */
+	/** A place in the blocks of a ship, from the middle of the top of its lowest layer. */
 	private static Vector3d onShip(SubLevel ship, Vec3 overDeck) {
 		var box = ship.getPlot().getBoundingBox();
-		return new Vector3d((box.minX() + box.maxX() + 1) / 2.0 + overDeck.x, box.maxY() + 1.0 + overDeck.y, (box.minZ() + box.maxZ() + 1) / 2.0 + overDeck.z);
+		return new Vector3d((box.minX() + box.maxX() + 1) / 2.0 + overDeck.x, box.minY() + 1.0 + overDeck.y, (box.minZ() + box.maxZ() + 1) / 2.0 + overDeck.z);
 	}
 
 	/** Where the feet are, from the middle of the top of the deck. */
-	static Vec3 feet(SubLevel ship, Entity entity) {
+	public static Vec3 feet(SubLevel ship, Entity entity) {
 		Pose3dc pose = ship.logicalPose();
 		Vector3d feet = pose.transformPositionInverse(dev.ryanhcode.sable.Sable.HELPER.getFeetPos(entity, 0.0F), new Vector3d()).sub(onShip(ship, Vec3.ZERO));
 		return new Vec3(feet.x, feet.y, feet.z);
@@ -150,6 +150,9 @@ public final class CrewTests {
 					helper.runAfterDelay(60, () -> {
 						for (Mate mate : mates) {
 							onDeck(helper, ship, mate, space);
+							double slid = feet(ship, mate.entity(space)).distanceTo(mate.place);
+							// The pig jumped in between, and a ship that turns goes on turning under it.
+							helper.assertTrue(slid < (mate == mates.getFirst() ? 0.3 : 0.02), mate.name + " slid by " + slid);
 						}
 						if (spin.length() == 0.0) {
 							helper.assertTrue(ShipTests.at(ship).distanceTo(at) < 0.01, "the crew moved the ship to " + ShipTests.at(ship));
@@ -178,7 +181,7 @@ public final class CrewTests {
 	}
 
 	/** Takes away what a test that failed has left. */
-	static void clear(ServerLevel level) {
+	public static void clear(ServerLevel level) {
 		ShipTests.ships(level).forEach(ship -> ShipTests.remove(level, ship));
 	}
 
@@ -232,6 +235,10 @@ public final class CrewTests {
 		double far = at.subtract(portal).dot(out.normalize());
 		for (Mate mate : mates) {
 			unhurt(helper, mate.entity(home, space));
+			if (mate.entity(home, space) instanceof Pig pig) {
+				// Behind a portal it is a new pig, which would go for a walk.
+				pig.goalSelector.removeAllGoals(goal -> true);
+			}
 		}
 		if (!back && far > 6.0 || back && far < -6.0) {
 			mates.forEach(mate -> {

@@ -152,7 +152,7 @@ public final class ShipTests {
 		}
 	}
 
-	static List<ServerSubLevel> ships(ServerLevel level) {
+	public static List<ServerSubLevel> ships(ServerLevel level) {
 		List<ServerSubLevel> ships = new ArrayList<>();
 		for (SubLevel ship : SubLevelContainer.getContainer(level).getAllSubLevels()) {
 			if (!ship.isRemoved()) {
@@ -163,7 +163,7 @@ public final class ShipTests {
 	}
 
 	/** Builds a plate of iron and makes it a ship. Blocks cannot be placed at every height, so it is built at one and moved. */
-	static ServerSubLevel plate(ServerLevel level, Vec3 at, int half) {
+	public static ServerSubLevel plate(ServerLevel level, Vec3 at, int half) {
 		BlockPos center = new BlockPos((int) Math.floor(at.x), 100, (int) Math.floor(at.z));
 		List<BlockPos> blocks = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-half, 0, -half), center.offset(half, 0, half))) {
@@ -175,16 +175,16 @@ public final class ShipTests {
 		return ship;
 	}
 
-	static void push(ServerLevel level, ServerSubLevel ship, Vec3 velocity) {
+	public static void push(ServerLevel level, ServerSubLevel ship, Vec3 velocity) {
 		pipeline(level).resetVelocity(ship);
 		pipeline(level).addLinearAndAngularVelocity(ship, vector(velocity), new Vector3d());
 	}
 
-	static void remove(ServerLevel level, ServerSubLevel ship) {
+	public static void remove(ServerLevel level, ServerSubLevel ship) {
 		SubLevelContainer.getContainer(level).removeSubLevel(ship, SubLevelRemovalReason.REMOVED);
 	}
 
-	static Vec3 at(ServerSubLevel ship) {
+	public static Vec3 at(ServerSubLevel ship) {
 		Vector3dc at = ship.logicalPose().position();
 		return new Vec3(at.x(), at.y(), at.z());
 	}
@@ -207,7 +207,7 @@ public final class ShipTests {
 	}
 
 	/** Loads the chunks around a place, or lets them go. */
-	static void area(ServerLevel level, Vec3 at, boolean loaded) {
+	public static void area(ServerLevel level, Vec3 at, boolean loaded) {
 		ChunkPos middle = new ChunkPos(BlockPos.containing(at));
 		for (int x = -2; x <= 2; x++) {
 			for (int z = -2; z <= 2; z++) {

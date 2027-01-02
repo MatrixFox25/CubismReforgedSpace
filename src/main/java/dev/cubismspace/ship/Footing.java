@@ -25,8 +25,14 @@ public final class Footing {
 	/** The level of the entity, and the tick in which it came there through a portal, or -1 when its feet have touched the deck since. */
 	Level level;
 	int arrived = -1;
+	/** The height of the feet over the lowest corner of the ship, when they last stood on the deck. */
+	double floor = Double.NaN;
+	/** Whether the feet and the eyes are on two sides of a portal in this tick. */
+	boolean split;
 	/** Where on the ship the middle of the body was after the last tick, from the lowest corner of the ship. */
 	@Nullable Vec3 place;
+	/** The same for the feet. */
+	@Nullable Vec3 feet;
 	@Nullable SubLevel placedOn;
 	long placedAt;
 	/** How far the ship goes in this tick, when it is in another level than the entity. */

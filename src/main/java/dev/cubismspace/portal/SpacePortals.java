@@ -3,6 +3,7 @@ package dev.cubismspace.portal;
 import dev.cubismspace.CubismSpace;
 import dev.cubismspace.Space;
 import dev.cubismspace.geometry.CubeFace;
+import dev.cubismspace.geometry.PortalCube;
 import dev.cubismspace.link.CubismLink;
 import java.util.function.UnaryOperator;
 import net.minecraft.server.MinecraftServer;
@@ -59,7 +60,7 @@ public final class SpacePortals {
 			Vec3 along = new Vec3(face.x(1.0, 0.0, 0.0), face.y(1.0, 0.0, 0.0), face.z(1.0, 0.0, 0.0));
 			Vec3 across = new Vec3(face.x(0.0, 0.0, 1.0), face.y(0.0, 0.0, 1.0), face.z(0.0, 0.0, 1.0));
 			// A portal shows on the side where its two axes turn counterclockwise: from the inside at home, from the outside in space.
-			add(home, space, planet.stored(middle), middle, along, across, 2.0 * half);
+			add(home, space, planet.stored(middle), middle, along, across, 2.0 * (half + PortalCube.PAST_EDGE));
 			add(space, home, middle, planet.stored(middle), across, along, 2.0 * half);
 		}
 	}
