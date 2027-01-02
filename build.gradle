@@ -58,9 +58,6 @@ dependencies {
 	implementation 'dev.cubism:neoforge'
 	// The portals. A jar of your own can take its place.
 	def portals = providers.gradleProperty('portals_jar').map { files(it) }
-	if (!portals.present && !portals_file) {
-		throw new GradleException('The file number of Immersive Portals Revamped is not in gradle.properties yet. Pass -Pportals_jar=<its jar>.')
-	}
 	implementation portals.present ? portals.get() : "curse.maven:immersive-portals-aeronautics-${portals_project}:${portals_file}"
 	// Optional. Only its API is used, and only DistantGround names it.
 	compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"

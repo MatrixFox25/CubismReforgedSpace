@@ -230,7 +230,7 @@ Cubism has a camera, mouse look and movement for this. The add-on tells it that 
 | Build height | Y -512 to 511, with the middle of each planet at Y 0 | Room for stations beside a planet. Blocks cannot be placed far above or below it. Ships can fly there, and be built on the ground first |
 | Generator | Vanilla noise generator that makes only air | The flat generator reports a bottom of Y 0, which breaks height rules |
 | Biome | One of its own, with no mob spawns, no rain, no music at first | Nothing should spawn in the void |
-| Light | Sky light on, no ceiling, the sun always at noon | Blocks lit by the sun, also when it is night at home |
+| Light | Sky light on, no ceiling, the sun always at noon | Blocks lit by the sun, also when it is night at home. Near space has the same light above the air, so it does not change at a portal |
 | Time | The clock is shared with the overworld | The day of a planet, and the places of all planets, go by it. Only the light does not |
 | World border | Its own, and not a copy of the overworld's | The regions are spread out |
 

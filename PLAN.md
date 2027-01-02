@@ -246,10 +246,10 @@ the second of two measurements:
 | Space, one, with the planet in view | 28.3 ms | 29.9 ms |
 | Space, two | 5.5 ms | 6.0 ms |
 
-**Open: the light jumps at a portal where it is not noon.** In near space the light goes by the local time below, and in space it
-is always that of noon. So on the evening and night sides, players and things are darker before the portal than behind it. It was
-seen in the pictures of two players, over the east face at noon of the up face. The sky and the planet do not change. Which of the
-two sides should give way is not decided.
+**The light at a portal.** In near space the light went by the local time below, and in space it is always that of noon. So on the
+evening and night sides, players and things became brighter at once behind the portal. Decided: the sun always shines out of the
+air, so near space gives way. Change 12 of Cubism does this. With it, the pictures of two players show the same light on both
+sides of the portal. **Open until the pinned commit has change 12.** The shadow of the planet is left out on both sides.
 
 Not checked: a real graphics card, shader packs, Distant Horizons together with the portals, a slow connection, planets of other
 sizes than Tiny, and someone who rides something. Things behind a portal show only from about half of the view distance, see
@@ -419,6 +419,7 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
 | 10 | Do not kick a player who falls for a long time over a cube | Milestone 3 |
 | 11 | Give the map of the planet its land colors on a dedicated server | Milestone 4 |
+| 12 | Full sunlight in near space, without night and weather | Milestone 5 |
 
 Useful later: a small public API, and published builds.
 
