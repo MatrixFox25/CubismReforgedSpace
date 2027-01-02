@@ -16,6 +16,7 @@ public final class CubismSpaceTest {
 				event.register(ShipTests.class);
 				event.register(CrewTests.class);
 				event.register(RopeTests.class);
+				event.register(DriveTests.class);
 			});
 		}
 		if (Boolean.getBoolean("cubismspace.measure")) {

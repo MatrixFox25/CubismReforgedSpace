@@ -10,6 +10,7 @@
 		"CrewLivingMixin",
 		"CrewPlayerMixin",
 		"EntitySubLevelUtilMixin",
+		"ShipCrossingMixin",
 		"SubLevelEntityCollisionMixin"
 	],
 	"client": [
