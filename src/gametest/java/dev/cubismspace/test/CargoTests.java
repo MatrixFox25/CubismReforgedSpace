@@ -28,7 +28,7 @@ final class CargoTests {
 		return new BlockPos(box.minX() + x, box.minY() + 1, box.minZ() + z);
 	}
 
-	private static BlockState block(String id) {
+	static BlockState block(String id) {
 		Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id));
 		if (block == Blocks.AIR) {
 			throw new IllegalStateException("no block " + id);

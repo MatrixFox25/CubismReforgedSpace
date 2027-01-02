@@ -68,6 +68,11 @@ public final class CrewTests {
 		crosses(helper, new Vec3(-0.03, -1.0, 0.02), new Vec3(0.0, -4.0, 0.0), new Quaterniond().rotateX(Math.PI));
 	}
 
+	@GameTest(templateNamespace = CubismSpaceTest.MOD_ID, template = EMPTY, timeoutTicks = 1200, batch = "crew_edge")
+	public static void overAnEdgeAndBack(GameTestHelper helper) {
+		crosses(helper, new Vec3(1.0, 1.0, 0.02), new Vec3(3.0, 3.0, 0.0), new Quaterniond().rotateZ(-Math.PI / 4.0));
+	}
+
 	/** One on board, and where it was put on the deck. */
 	private static final class Mate {
 		private final UUID id;

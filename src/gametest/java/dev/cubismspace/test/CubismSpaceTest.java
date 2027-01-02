@@ -15,6 +15,7 @@ public final class CubismSpaceTest {
 			modBus.addListener(RegisterGameTestsEvent.class, event -> {
 				event.register(ShipTests.class);
 				event.register(CrewTests.class);
+				event.register(RopeTests.class);
 			});
 		}
 		if (Boolean.getBoolean("cubismspace.measure")) {

@@ -248,6 +248,26 @@ public final class Crew {
 		return low != null && eyes != null && planet.portals().holds(low.x, low.y, low.z) != planet.portals().holds(eyes.x, eyes.y, eyes.z);
 	}
 
+	/** Whether the ship of an entity can touch two portals at once, at an edge of their cube. */
+	private static boolean twoPortals(Entity entity, Footing footing) {
+		Level home = home(entity.level());
+		CubismLink.Planet planet = home == null ? null : CubismLink.planet(home);
+		Vec3 at = center(entity, footing);
+		at = planet == null || home != entity.level() ? at : planet.fromCenter(at);
+		if (planet == null || at == null) {
+			return false;
+		}
+		BoundingBox3ic box = footing.ship.getPlot().getBoundingBox();
+		double reach = box.maxX() - box.minX() + box.maxY() - box.minY() + box.maxZ() - box.minZ() + 3.0;
+		int near = 0;
+		for (Direction.Axis axis : Direction.Axis.values()) {
+			if (Math.abs(Math.abs(at.get(axis)) - planet.portals().half()) < reach) {
+				near++;
+			}
+		}
+		return near > 1;
+	}
+
 	private static @Nullable Level home(Level level) {
 		return level.dimension() == Space.LEVEL ? level(level, Level.OVERWORLD) : level;
 	}
@@ -274,7 +294,7 @@ public final class Crew {
 	 */
 	private static void keepUp(Entity entity, Footing footing) {
 		double feet = footing.place.y - entity.getBbHeight() / 2.0;
-		boolean apart = footing.split || footing.ship.getLevel() != entity.level() || split(entity, footing, Vec3.ZERO);
+		boolean apart = footing.split || footing.ship.getLevel() != entity.level() || split(entity, footing, Vec3.ZERO) || twoPortals(entity, footing);
 		if (entity.onGround() && !(apart && feet < footing.floor)) {
 			footing.floor = feet;
 			return;
