@@ -115,6 +115,36 @@ Milestone 5 put the cube of portals up, with Revamped 2.10.8 and changes 1 and 2
 - **A test player** has to send what the client of Revamped sends: each movement names its dimension, and a crossing needs the
   packet. See `MockPlayer`.
 
+## Ships through our portals
+
+Milestone 6 flew ships through the cube of portals, with the changes 1, 2 and 4 of Cubism. What is good to know:
+
+- **A ship stays in its dimension until all of it is behind the plane of one portal.** Then it is handed over at once. Meanwhile
+  its front part shows and collides in the other dimension. The client keeps the old copy for up to three seconds, until it has
+  the blocks of the new one. The old copy stands still and still collides, so the add-on leaves it out.
+- **Sable carries nobody on the part in the other dimension**, and nothing collides with feet that are through a portal when the
+  eyes are not. The add-on carries them and holds them up (`Crew`).
+- **At an edge, a ship is behind two portals**, and Revamped leaves out the deck around those who touch both. The add-on holds them
+  up there too. Revamped lets go of a ship that has left the opening of the portal, so the portals to space reach past the edges.
+- **Seats:** a seated player goes through first and sits on an invisible stand-in until the ship has come after. Both count the look
+  in the frame of the ship. Revamped puts the look back as it was, but Sable's hook can come later and turns it once more. The
+  add-on puts it back after both (`Seats.keepLook`). Mobs are taken off their seats and put back half a second later.
+- **Ropes** go along when the ships at both ends are through within 100 ticks. Else the first one goes on alone and the rope breaks.
+- **Revamped remembers the last two steps of a ship** to see which portals it flew through. Cubism sets a ship elsewhere in
+  storage when it comes down from near space to a face. That looked like a flight through the east portal, and the ship was
+  thousands of blocks out in space. The add-on makes it forget the step before such a jump (`ShipCrossingMixin`).
+- **Revamped writes a ship to a journal** while it moves, and deletes that as soon as the ship has arrived. Sable removes the
+  old copy from the disk at the next save of the whole world, so a crash between two saves brings back the old one.
+- **Which way the crew stands:** Sable asks `EntitySubLevelUtil.getCustomEntityOrientation` how an entity is turned. It hangs the
+  body from the eyes, as vanilla has them. For steps up and for the ground under the feet it turned the body about the eyes all
+  the same, and the crew slid on a ship that turns. The add-on turns it about the feet there.
+- **Whether a player has room to stand** is asked with an upright body. On a deck that lies over, the player went down to crawl.
+- **Hooks into the steps of the engine** may have no `$` in their name, see trial A.
+- **Ropes hang toward the bottom of the level**, on all sides of a cube. Sable gives the engine one pull for the whole level, and
+  has no way to push a rope. Cubism corrects ships only.
+- **The engine pulls in 18 small steps, and Cubism takes it back in one.** So a ship goes up by half a step more than it
+  should, 0.13 blocks in a second. It was calculated from that and measured as 0.128.
+
 ## Trial B: a ship through a large portal
 
 Run on 2026-12-31 with the same mods and changes. The ship is a tower of 5 by 9 by 5 blocks with a player standing on top. It is
@@ -135,11 +165,10 @@ shift. The speeds and places come from the server, in each tick.
   world. A subclass of `GlobalTrackedPortal` that overrides it works.
 - **In near space the crew was lost.** The player floated on the deck, went through the portal ahead of the ship, had weight on
   the other side, fell back through the portal and then through the ship. Between ordinary dimensions, the player lands on the part
-  of the ship that sticks through. Why not here is not known.
+  of the ship that sticks through. Milestone 6 solved this, see above.
 - At the edge of two portals, one of the pictures shows a purple surface in place of the other side. Why is not known.
 
-**Not tried:** three portals at a corner, a seat, a running propeller, a chest, ropes, a second player, delay, a larger ship, and
-stopping the server halfway.
+**Not tried:** three portals at a corner, and a second player with delay. Milestone 6 tried the rest.
 
 ### Rounding
 
@@ -162,22 +191,19 @@ So a size of step that looks harmless is not. The error of the speed, from the m
 | 16,000 | -30% | 6% | -2% | -2% |
 | 30,000 | 41% | -30% | 13% | -2% |
 
-The faces of a cube are stored from X 0 on to the right. So the space region has room right beside them, at negative X. That
-place was calculated and not tried.
+The faces of a cube are stored from X 0 on to the right. So the space region has room right beside them, at negative X. Change 4 of
+Cubism puts it there.
 
-## What stops a ship in Cubism's near space
+## What stopped a ship in Cubism's near space
 
 - **Precision.** The physics engine keeps positions as 32-bit numbers (`Real = f32`, and `teleportObject` puts the plain
   world position in). The smallest step of such a number:
 
-  At Cubism's space region, 10,000,000 blocks out, it is a whole block. See "Rounding" above for what that does to the speed.
-
-Cubism's notes list ships in space as not checked. For normal sizes the region could stand much nearer, as six faces of a
-Huge cube need far less room. Players who logged out in it would then be in the wrong place, so the change needs a move of
-old positions.
+  Where Cubism's space region was, 10,000,000 blocks out, it is a whole block. See "Rounding" above for what that does to the
+  speed. Change 4 of Cubism solves this.
 - **Air.** `DimensionPhysicsData.getAirPressure` is a curve over the height. By default it is 1 at sea level, 0.42 at Y 280
   and **0 from Y 320 on**. The push of a propeller is multiplied by it (`BlockEntityPropeller.getScaledThrust`). Cubism puts
-  the distance from the cube in place of the height, so the same end holds on all sides.
+  the distance from the cube in place of the height, so the same end holds on all sides. The add-on's own curve ends at 0.25.
 - Both the curve and the pull can be set for each dimension in `data/<any mod>/dimension_physics/<name>.json`, with a
   priority above 0. The value of the last point goes on for ever above it.
 

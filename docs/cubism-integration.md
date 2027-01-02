@@ -25,7 +25,7 @@ Create, Sable, Aeronautics, Xaero's maps, Sound Physics, Simple Voice Chat and T
 
 | Fact | Where |
 |---|---|
-| Space is a region of the overworld, around storage X -10,000,000, up to 8,000,000 blocks to each side in X and Z | `cube/SeamLayout.java:35-45` |
+| Space is a region of the overworld, left of the strip of the first face. Its middle is at storage X -2,272 for a Tiny cube. It reaches 1,500,000 blocks west, north and south, and 1,000 blocks past the pull to the east. Before change 4 it was around X -10,000,000, and what was left there is out of reach | `cube/SeamLayout.java` |
 | Its chunks are always empty. Features and structures are off there | `SeamLayout.emptyChunk`, `mixin/worldgen/SpaceChunksMixin.java` |
 | The overworld column is Y -64 to 319 on the default core depth, and this region has the same | `data/cubism/dimension_type/cube_overworld.json` |
 | Positions in it are plain cube positions, with the axes of the up face | `SeamLayout.java:36-40` |
@@ -55,6 +55,7 @@ None of this is a promised API. All of it is `public` today.
 | Position from the cube center | `SeamLayout.cubeOffset(region, x, y, z)`, for the middle of the body |
 | Back from there to a stored position | `SeamLayout.cubeToStorage`. It picks a face or space by itself. Its input is shifted by half a block from `cubeOffset`. `CubismLinkTest` checks the round trip |
 | Where gravity ends | `layout.gravity.exosphereRadius()`. The 120-block fade is a **private** constant. `spacePull` returns null once the pull is gone, so a test can check a copy of it |
+| Hold an entity in a frame that turns, such as a ship | `HeldFrame`, with change 2. The camera, the look and the movement follow it. `CubismLink.hold` |
 | Is the player locked by Steadfast? | `GravityLock.locked(Entity)` |
 | Direction of the sun | `CubeTime.sunDirection(ticks)` with `CubeTime.clockTicks(level)` |
 | Map of the planet surface | `PlanetMap.of(ServerLevel)`, with `PlanetMap.bounds(layout)`. The format is described in that class |
@@ -125,6 +126,10 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
     The same made the background blue for a moment, as vanilla mixes the sky color of the biome into the fog.
 19. **Coordinates of a command in near space count from the center of the planet**, as in `tp @s 0 2000 0`. But `facing 0 0 0`
     does not look at the center. A scripted client has to turn its head itself.
+20. **A ship jumps in storage between a face and near space.** What keeps the last place of a ship takes that for a flight. See
+    "Ships through our portals" in [ships-portals-lod.md](ships-portals-lod.md).
+21. **No block can be placed on a ship over a cube.** `BlockPlaceContextMixin` allows the faces only, and a ship stores its
+    blocks elsewhere.
 
 ## What keeps the overworld loaded
 

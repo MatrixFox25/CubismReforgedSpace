@@ -198,8 +198,11 @@ code:
 
 **Pull.** Zero in space. The drag of Sable stays, so a ship without power comes to rest and does not drift away for good.
 
-**Precision.** Cubism keeps its near space at X -10,000,000. The physics of ships counts in steps of a **whole block** there.
-A ship would jerk or stand still. This needs a change in Cubism.
+**Precision.** Cubism kept its near space at X -10,000,000. The physics of ships counts in steps of a **whole block** there, and a
+ship stood still. Now it is close beside the faces, 2,272 blocks from the origin for a Tiny cube.
+
+**What gets there.** A balloon with a small propeller, or levitite with one. The pull ends at the portals and with it the lift of a
+balloon, so a balloon alone stops just below them. Propellers alone cannot carry a ship where the air is thin.
 
 **Crew.** A ship pulls its crew toward its own deck, so that they can walk on it in space.
 
@@ -208,6 +211,9 @@ A ship would jerk or stand still. This needs a change in Cubism.
   at a crossing.
 - Whoever jumps off or walks over the rail leaves the pull after a few blocks and floats.
 - It acts on the crew only, never on the ship. Else a ship would push itself.
+- The view of the crew turns with the ship, standing and seated, and stays still when the ship goes through a portal.
+- The portals to space reach 256 blocks past the edges of their cube. Over an edge, half of a ship is behind each of two portals, so
+  it has to fly on for a bit until all of it is behind one.
 
 ## What is "up"
 

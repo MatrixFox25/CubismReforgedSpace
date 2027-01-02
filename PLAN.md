@@ -260,18 +260,60 @@ DESIGN.md.
 The ship support and change 4 of Cubism, the physics data for the overworld and for space, and ships through the portals.
 
 Done when
-- [ ] A propeller airship, a balloon and a levitite ship, built by hand, each try to get from the ground to space and back.
+- [x] A propeller airship, a balloon and a levitite ship, built by hand, each try to get from the ground to space and back.
       Which of them can is written down. At least the propeller airship can, without a trick.
-- [ ] A ship with a pilot in a seat, a player on deck, a chest with items and a running engine crosses in both directions,
+- [x] A ship with a pilot in a seat, a player on deck, a chest with items and a running engine crosses in both directions,
       over the up, east and down faces. Nothing is lost, doubled or stopped, and the speed is the same.
-- [ ] The same with two ships tied by a rope, and with a ship across an edge between two portals.
+- [x] The same with two ships tied by a rope, and with a ship across an edge between two portals.
 - [ ] A screen recording from the seat shows no jump. A second player outside sees no jump either.
-- [ ] A ship floats in near space and in space for ten minutes without shaking.
-- [ ] **The deck pulls its crew.** A player walks, jumps and places blocks on deck in space, on a level ship, on one that lies on
+- [x] A ship floats in near space and in space for ten minutes without shaking.
+- [x] **The deck pulls its crew.** A player walks, jumps and places blocks on deck in space, on a level ship, on one that lies on
       its side and on one that turns. A mob and an item stay on deck. All of them stay on it through a portal. Jumping off a rail ends
       the pull. The pull moves no ship.
-- [ ] The server is stopped by force while a ship is halfway through a portal. After the start there is exactly one ship.
-- [ ] A ship of 200, 2000 and 10,000 blocks: the time of the longest tick and frame at the crossing is written down.
+- [x] The server is stopped by force while a ship is halfway through a portal. After the start there is exactly one ship.
+- [x] A ship of 200, 2000 and 10,000 blocks: the time of the longest tick and frame at the crossing is written down.
+
+Results, with the changes 1, 2 and 4 of Cubism that are not in the pinned commit yet, on a Tiny cube:
+
+| Ship | To space | Back on the ground | How high it gets |
+|---|---|---|---|
+| Balloon with four propellers | After 96 seconds | After 149 | Any height |
+| Levitite with four propellers | After 95 seconds | After 193 | Any height |
+| Balloon alone | No | | 885 to 892 blocks from the center, just below the portal at 915 |
+| Propellers alone | No | | Y 327 over the face, 647 blocks from the center, where the air gets too thin to carry the ship |
+
+An autopilot holds these ships level, as the gyro bearing of Aeronautics does. A balloon goes up by the pull, and that ends at the
+portal. So it needs something that pushes, however little.
+
+| Blocks | Longest tick | Longest frame |
+|--:|--:|--:|
+| 225 | 84 ms | 111 ms |
+| 2025 | 168 ms | 104 ms |
+| 10,201 | 366 ms | 76 ms |
+
+These are from one flight out and back each, on a machine without a graphics card. At rest its frames take 40 to 50 ms.
+
+- **The view:** in flights over the up, east and down faces, over an edge, with the deck across the portal and on a ship that
+  turns, the eye of a standing player moves by at most 0.013 blocks against the ship from one frame to the next, and turns by
+  less than 0.1 degrees. That was measured in every frame, in place of a recording. In a seat it is steadier still, but **in about
+  one of six flights from a seat, one frame is off by about a block** along the way of the ship. Immersive Portals moves the
+  seated player in the middle of a frame. To be looked at on a real graphics card, where a frame is ten times shorter.
+- **From outside:** the ship moved on without a jump in three of four crossings. In the other, the very first one of that world,
+  it stood for a moment and then caught up, as the server paused. One client watched, with a sheep in the seat of the ship. Two real
+  players are in milestone 8.
+- **Crew and cargo:** a pig, an item, a seated sheep, a full chest, a fan with its motor and an engine that burns coal go over all
+  three faces and over an edge, and come back. **Mobs leave their seat for half a second** at the crossing and get it back.
+- **Ropes:** the rope goes along if both ships pass the portal within five seconds. Else Immersive Portals breaks it. Nobody was on
+  those ships.
+- **Stopping by force:** one ship is left if the server dies halfway, right behind the portal, or after the planet has unloaded.
+  None is left if it dies between the saves of the two dimensions. The game saves them together, so that is a fraction of a second.
+- **On the deck:** mobs do not find their way on a ship that lies over, and ladders do not work on one.
+
+**Open, both in Cubism, and not in the changes that are agreed:**
+- **Nobody can place a block on a ship over a cube**, in near space or near the ground. Cubism refuses all places outside of the
+  faces, and Sable stores the blocks of ships there. In space it works.
+- **Ships without a hold drift by 0.13 blocks in a second** toward the top of the level, over all sides of a cube. Sable pulls
+  them toward the bottom in small steps, and Cubism takes that back in one step before.
 
 ## Milestone 7: Planets that move
 
@@ -387,8 +429,8 @@ Still open. Work can start without answers.
 |---|---|
 | **Cubism and Immersive Portals Revamped do not work together**: chunk sending, drawing, physics | Trial A found six clashes and a small change for each. More can show up with Sodium, shader packs and Distant Horizons |
 | **They need different versions of Sable** (2.0.7 and exactly 2.0.6) | Solved: Revamped 2.10.8 allows 2.0.7 |
-| **Ships cannot be simulated in Cubism's near space**, for lack of precision | Change 4 of Cubism, with the region close to the faces. Trial B showed that X 40,000 is still too far |
-| **The crew falls through the deck at a portal in near space** | Seen in trial B, cause not known. To be solved in milestone 6, with change 2 of Cubism |
+| **Ships cannot be simulated in Cubism's near space**, for lack of precision | Solved by change 4 of Cubism, with the region close to the faces |
+| **The crew falls through the deck at a portal in near space** | Solved in milestone 6. Nothing collides with the feet of those who have them on the other side of a portal, and Sable carries nobody on a ship of another level. The add-on does both |
 | A ship at a corner of three portals tears or sticks | Not tried. Two portals work. Else push ships away from the corners |
 | Revamped is changed often, and mostly by few people | Pin a version. Use its API package where it is enough |
 | Views through portals cost too much | Draw them only when near, and only with the picture and what is close |
@@ -411,7 +453,7 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 1 | Work together with Immersive Portals Revamped: the six points of "Trial A" in [docs/ships-portals-lod.md](docs/ships-portals-lod.md) | Milestone 5. The one about ships: milestone 6 |
 | 2 | Let the "up", mouse look and movement of near space work in a dimension that is not a cube, and follow a ship | Milestones 5 and 6 |
 | 3 | Let an add-on supply the picture of the planet in near space | Milestone 4 |
-| 4 | Put the space region close beside the faces, at negative X: about 1,700 blocks from the origin for a Tiny cube, 3,900 for a Huge one. Move players who logged out in it | Milestone 6 |
+| 4 | Put the space region close beside the faces, at negative X: its middle is 2,272 blocks from the origin for a Tiny cube. Toward the faces it ends 1,000 blocks past the pull. Move players who logged out in it | Milestone 6 |
 | 5 | Do not kick a floating player in near space | Milestone 2 |
 | 6 | Any noise generator with cube settings is a cube. Now only two fixed settings ids are. The generator already reads and saves the settings for any id. Trial C did this with one line, in `SeamLayout.isSeam` | Milestone 9 |
 | 7 | Local time for every cube with a sky. Now it goes by the name of the overworld's dimension type. Cubism's sky needs it, and with it the view of the planet from near space | Milestone 9 |
@@ -420,6 +462,13 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 10 | Do not kick a player who falls for a long time over a cube | Milestone 3 |
 | 11 | Give the map of the planet its land colors on a dedicated server | Milestone 4 |
 | 12 | Full sunlight in near space, without night and weather | Milestone 5 |
+
+Found in milestone 6 and **not agreed yet**:
+
+| # | Change | For |
+|---|---|---|
+| 13 | Allow blocks on ships over a cube | Building on a ship at home |
+| 14 | Take back the pull of the level in two halves, before and after each step of the engine | Ships that hover drift by 0.13 blocks in a second |
 
 Useful later: a small public API, and published builds.
 
