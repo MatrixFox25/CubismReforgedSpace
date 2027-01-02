@@ -246,6 +246,11 @@ the second of two measurements:
 | Space, one, with the planet in view | 28.3 ms | 29.9 ms |
 | Space, two | 5.5 ms | 6.0 ms |
 
+**Open: the light jumps at a portal where it is not noon.** In near space the light goes by the local time below, and in space it
+is always that of noon. So on the evening and night sides, players and things are darker before the portal than behind it. It was
+seen in the pictures of two players, over the east face at noon of the up face. The sky and the planet do not change. Which of the
+two sides should give way is not decided.
+
 Not checked: a real graphics card, shader packs, Distant Horizons together with the portals, a slow connection, planets of other
 sizes than Tiny, and someone who rides something. Things behind a portal show only from about half of the view distance, see
 DESIGN.md.
