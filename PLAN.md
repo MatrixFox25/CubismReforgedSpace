@@ -8,10 +8,10 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, commit `2517d0f`. That is **`neoforge-1.21.1`** with pull requests 21 and 22, until they are merged |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `7d7f1fd` |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
-| Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
+| Portals | Immersive Portals Revamped 2.10.8, required. It is only on CurseForge |
 | Ad Astra, from milestone 9 on | 1.16.26 for NeoForge 1.21.1, with Resourceful Lib, Resourceful Config and Common Storage Lib |
 
 Do not build on that repository's `main` branch. It is the original mod for Minecraft 26.3.
@@ -172,7 +172,7 @@ The stars, the sun and the picture of the planet, and change 3 of Cubism. First 
 then from Distant Horizons.
 
 **So far:** all of it works, in singleplayer and with a real client on a dedicated server. What is left is the frame time on a
-real graphics card. It needs Cubism's pull requests 21 and 22, and the pinned commit has both.
+real graphics card.
 
 Done when
 - [x] Screenshots from 730, 1200, 5000 and 50,000 blocks look right, and no line shows between tiles of different detail. At
@@ -209,15 +209,51 @@ Changes 1 and 2 of Cubism, then the six portals around the home planet, and "up"
 Done when
 - [ ] With Revamped installed, all game tests of Cubism pass, and the ground across all 12 edges is there after walking,
       flying, dying and joining again.
-- [ ] A screen recording of ten crossings by a player in each direction, over the up, east and down faces and over an edge,
+- [x] A screen recording of ten crossings by a player in each direction, over the up, east and down faces and over an edge,
       shows no loading screen, no black frame, no jump and **no roll**.
-- [ ] Standing 20 blocks before a portal, no line shows where it is, by day and by night. The same at an edge between two
+- [x] Standing 20 blocks before a portal, no line shows where it is, by day and by night. The same at an edge between two
       portals.
-- [ ] Another player and a mob on the other side of a portal are seen.
-- [ ] The frame time with one, two and three portals in view is written down, next to that without portals.
-- [ ] No portal keeps ground loaded. The checks of unloading from milestone 3 pass again.
-- [ ] The portals are right after a restart, are never there twice, and go away when the setting is off.
+- [x] Another player and a mob on the other side of a portal are seen.
+- [x] The frame time with one, two and three portals in view is written down, next to that without portals.
+- [x] No portal keeps ground loaded. The checks of unloading from milestone 3 pass again.
+- [x] The portals are right after a restart, are never there twice, and go away when the setting is off.
 - [ ] **The user has flown it** and says whether it is seamless.
+
+**So far**
+
+- **Edges:** Cubism's 49 game tests pass with Revamped. The ground is there on both sides of all 12 edges before and after flying
+  over them, and at one edge after death and after joining again. **Walking is open**: it was seen at one edge only, in Cubism's
+  own client test.
+- **Crossings:** ten times out and ten times back at each of the four places. The camera jumped by less than 0.0001 blocks and
+  turned by less than 0.1 degrees. In place of a recording, the script measures each frame and takes a picture of those near a
+  portal. In 735 pictures, none is unlike the one before. Six crossings with Sodium 0.8.15 were the same.
+- **A fault that the pictures showed:** for a frame at a crossing over a side face, the screen showed the inside of the own head.
+  Cubism's change 1 has the fix.
+- **No line:** 50 pairs of pictures, with and without portals, at one, two and three portals and from both sides. At most 39 of
+  921,600 pixels differ, all at single stars and the rim of the sun.
+- **Two players** on a dedicated server see each other through the portal, and one sees the other come through.
+- **Unloading:** the overworld goes to 0 chunks, and to the 841 spawn chunks with the default rule, once the player is 256 blocks
+  from every portal. Nearer than that, the empty chunks of near space behind the portal stay loaded, and never the ground.
+
+**Frame time** 20 blocks before the portals, in a container with a software renderer, at 1280 by 720 and a view of 6 chunks. Each is
+the second of two measurements:
+
+| Place | Without portals | With portals |
+|---|--:|--:|
+| Near space, one portal in view | 7.1 ms | 9.2 ms |
+| Near space, two | 6.3 ms | 10.5 ms |
+| Near space, three | 6.1 ms | 10.6 ms |
+| Space, one, with the planet in view | 28.3 ms | 29.9 ms |
+| Space, two | 5.5 ms | 6.0 ms |
+
+**The light at a portal.** In near space the light went by the local time below, and in space it is always that of noon. So on the
+evening and night sides, players and things became brighter at once behind the portal. Decided: the sun always shines out of the
+air, so near space gives way. Change 12 of Cubism does this. With it, the pictures of two players show the same light on both
+sides of the portal. **Open until the pinned commit has change 12.** The shadow of the planet is left out on both sides.
+
+Not checked: a real graphics card, shader packs, Distant Horizons together with the portals, a slow connection, planets of other
+sizes than Tiny, and someone who rides something. Things behind a portal show only from about half of the view distance, see
+DESIGN.md.
 
 ## Milestone 6: Ships
 
@@ -350,7 +386,7 @@ Still open. Work can start without answers.
 | Risk | Response |
 |---|---|
 | **Cubism and Immersive Portals Revamped do not work together**: chunk sending, drawing, physics | Trial A found six clashes and a small change for each. More can show up with Sodium, shader packs and Distant Horizons |
-| **They need different versions of Sable** (2.0.7 and exactly 2.0.6) | Ask Revamped to allow 2.0.7. Both trials ran with a private build that does, and straddling works in it |
+| **They need different versions of Sable** (2.0.7 and exactly 2.0.6) | Solved: Revamped 2.10.8 allows 2.0.7 |
 | **Ships cannot be simulated in Cubism's near space**, for lack of precision | Change 4 of Cubism, with the region close to the faces. Trial B showed that X 40,000 is still too far |
 | **The crew falls through the deck at a portal in near space** | Seen in trial B, cause not known. To be solved in milestone 6, with change 2 of Cubism |
 | A ship at a corner of three portals tears or sticks | Not tried. Two portals work. Else push ships away from the corners |
@@ -383,6 +419,7 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
 | 10 | Do not kick a player who falls for a long time over a cube | Milestone 3 |
 | 11 | Give the map of the planet its land colors on a dedicated server | Milestone 4 |
+| 12 | Full sunlight in near space, without night and weather | Milestone 5 |
 
 Useful later: a small public API, and published builds.
 

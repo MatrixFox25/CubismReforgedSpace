@@ -9,9 +9,7 @@ import dev.cubismspace.link.CubismLink;
 import dev.cubismspace.test.client.SpaceVisit.Step;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
@@ -70,30 +68,19 @@ final class TripSteps {
 			Vec3 at = mc.player.position();
 			mc.options.keyJump.setDown(false);
 			check(at.dot(up) >= PORTAL - 1.0 && at.dot(up) < PORTAL + 60.0 && at.subtract(up.scale(at.dot(up))).distanceTo(aside) < 30.0, "over " + face + " at " + at);
-			// It slows down while the loading screen shows.
-			check(mc.player.getDeltaMovement().dot(up) > 0.05, "still on the way out by " + mc.player.getDeltaMovement());
+			check(mc.player.getDeltaMovement().dot(up) > 1.0, "still on the way out by " + mc.player.getDeltaMovement());
 		}));
 		steps.add(new Step(40, "turn around", mc -> {
 			check(mc.level.dimension() == Space.LEVEL, "still in space");
 			mc.player.getAbilities().setFlyingSpeed(FLYING_SPEED);
 			mc.player.getAbilities().flying = true;
-			// In the space dimension up is always Y for now, so over a side the way home is forward.
-			mc.player.setXRot(0.0F);
-			if (face.getAxis().isHorizontal()) {
-				mc.player.setYRot(face.getOpposite().toYRot());
-			}
-			inward(mc.options, face).setDown(true);
+			// Up is still away from the planet, over each side. So the same key goes all the way down.
+			mc.options.keyShift.setDown(true);
 		}));
 		steps.add(new Step(900, mc -> isIn(mc, Level.OVERWORLD), "back in near space", mc -> {
-			mc.player.getAbilities().setFlyingSpeed(FLYING_SPEED);
-			mc.player.getAbilities().flying = true;
-			inward(mc.options, face).setDown(true);
 		}));
 		steps.add(new Step(20, "look at the planet", mc -> shot(mc, "t_" + face + "_near_space")));
-		// Flight in near space keeps its own up, so the same key goes on toward the planet. Over a face, down is down.
 		steps.add(new Step(900, mc -> CubismLink.planet(mc.level).fromCenter(mc.player.position()) == null, "over the " + face + " face again", mc -> {
-			inward(mc.options, face).setDown(false);
-			mc.options.keyShift.setDown(true);
 			mc.player.setXRot(40.0F);
 		}));
 		steps.add(new Step(1200, mc -> mc.player.onGround() || mc.player.position().distanceTo(start) < 30.0, "down at the " + face + " face", mc -> {
@@ -105,17 +92,9 @@ final class TripSteps {
 		}));
 	}
 
-	/** When the loading screen is gone too. It releases all keys, and a script has to press them again. */
+	/** With no loading screen, which would release the keys too. */
 	private static boolean isIn(Minecraft mc, ResourceKey<Level> level) {
 		return mc.level.dimension() == level && mc.screen == null;
-	}
-
-	private static KeyMapping inward(Options options, Direction face) {
-		return switch (face) {
-			case UP -> options.keyShift;
-			case DOWN -> options.keyJump;
-			default -> options.keyUp;
-		};
 	}
 
 	static List<Step> elytra() {
@@ -166,9 +145,8 @@ final class TripSteps {
 			check(mc.level.dimension() == Space.LEVEL && !mc.player.isFallFlying(), "no gliding in space, at " + mc.player.position());
 			mc.options.keyShift.setDown(true);
 		}));
-		// The loading screen released the key. The pull is too weak to start a fall in the first blocks: a player who lost the
-		// speed there, by a correction of a server that lags, floats until the key is down.
-		steps.add(new Step(900, mc -> isIn(mc, Level.OVERWORLD), "back in near space", mc -> mc.options.keyShift.setDown(true)));
+		steps.add(new Step(900, mc -> isIn(mc, Level.OVERWORLD), "back in near space", mc -> {
+		}));
 		steps.add(new Step(400, mc -> CubismLink.planet(mc.level).fromCenter(mc.player.position()) instanceof Vec3 at && at.y < PORTAL - 30.0,
 			"let go and fall", mc -> mc.options.keyShift.setDown(false)));
 		// The fall ends in death, and the player is at the spawn again.

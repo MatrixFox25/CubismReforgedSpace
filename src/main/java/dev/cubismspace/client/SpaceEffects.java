@@ -2,6 +2,7 @@ package dev.cubismspace.client;
 
 import dev.cubismspace.Space;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LightTexture;
@@ -29,7 +30,8 @@ final class SpaceEffects extends DimensionSpecialEffects {
 	 */
 	static void onFogColor(ViewportEvent.ComputeFogColor event) {
 		Camera camera = event.getCamera();
-		if (camera.getEntity().level().dimension() == Space.LEVEL && camera.getFluidInCamera() == FogType.NONE) {
+		// Not the level of the camera's entity: that one is on the other side while the view through a portal is drawn.
+		if (Minecraft.getInstance().level.dimension() == Space.LEVEL && camera.getFluidInCamera() == FogType.NONE) {
 			event.setRed(0.0F);
 			event.setGreen(0.0F);
 			event.setBlue(0.0F);

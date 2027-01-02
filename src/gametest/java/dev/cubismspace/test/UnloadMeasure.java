@@ -61,6 +61,10 @@ final class UnloadMeasure {
 			LOGGER.info("UNLOAD spawnChunkRadius {}: {} chunks with a player on the ground", RULES[round], count);
 			mock.hold(home, planet.stored(new Vec3(5.0, half - 3.0, 5.0)), 1);
 			mock.move(new Vec3(0.0, 1.5, 0.0), 30);
+			mock.receive();
+			LOGGER.info("UNLOAD near the portal the player keeps {} chunks of the overworld", home.getChunkSource().getLoadedChunksCount());
+			// Past the distance where a portal loads what is behind it.
+			mock.move(new Vec3(0.0, 1.5, 0.0), 200);
 			LOGGER.info("UNLOAD the player is in {} at {}", mock.player().level().dimension().location(), mock.player().position());
 			loads = 0;
 			server.tickRateManager().requestGameToSprint(TEN_MINUTES + 400);

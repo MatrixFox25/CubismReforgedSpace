@@ -8,8 +8,7 @@ The planets move around the sun. A planet that nobody is on is unloaded and stil
 [Ad Astra](https://modrinth.com/mod/ad-astra), as cubes.
 
 **Status: work in progress. Space is there, without gravity, and your planet shows from it. To get there, fly up from your
-planet, 723 blocks over the ground on a Tiny cube. To get home, fly back toward the middle, or along the way you came.** There
-is a loading screen at the crossing for now. What players build shows from space soon after the game saved it. Where nobody
+planet, 723 blocks over the ground on a Tiny cube. To get home, fly back toward the planet. There is no loading screen.** What players build shows from space soon after the game saved it. Where nobody
 was yet, the planet is coarse, and in a new world it stays grey for some minutes. With Distant Horizons on the server, ground
 that only that mod knows shows too. Jump and sneak move you up and down in space.
 
@@ -22,7 +21,9 @@ You need Java 21 and git.
 ```
 
 The jar is in `build/libs`. Cubism is not published anywhere, so the first build fetches it into `.cubism` at the commit in
-`gradle.properties`, and builds it too. Its jar is in `.cubism/<commit>/neoforge/build/libs`, and players need both.
+`gradle.properties`, and builds it too. Its jar is in `.cubism/<commit>/neoforge/build/libs`, and players need both. They also need
+[Immersive Portals Revamped](https://www.curseforge.com/minecraft/mc-mods/immersive-portals-aeronautics) 2.10.8 or newer.
+`-Pportals_jar=<file>` builds with a jar of it that you downloaded.
 
 To work on Cubism at the same time, pass `-Pcubism_dir=<your checkout of it>`, or set `cubism_dir` in
 `~/.gradle/gradle.properties`.
@@ -34,7 +35,7 @@ To work on Cubism at the same time, pass `-Pcubism_dir=<your checkout of it>`, o
 | `./gradlew runVerifyWorld` | Generates a whole cube on a server and checks it, with Cubism's own check. Needs the EULA in `run-verify`, and `level-type=cubism\:cube` in `server.properties` |
 | `./gradlew runGameTestServer` | The game tests of this add-on, on a server whose overworld is a cube |
 | `./gradlew runClient -Pdistanthorizons` | The game with Distant Horizons. It works for the other runs too |
-| `./gradlew runSpaceVisit -Pworld=<save>` | A scripted visit to space, with screenshots in `run-visit`. The save goes in `run-visit/saves`. With `-Pjoin=<address>` it visits a server, where the player `Dev` has to be an operator. `-Pvisit=float` checks weightlessness there as a survival player, for five minutes. `-Pvisit=faces` flies to space and back over each face of a cube of 24 chunks, and `-Pvisit=elytra` counts the rockets for the way up. `-Pvisit=picture` takes pictures of the planet of such a cube, `-Pvisit=sides` from both sides of a portal, `-Pvisit=built` of a tower and a lake that it builds, `-Pvisit=up` on the way up, and `-Pvisit=east` of the east face. `-Pvisit=reload` reloads the game and the world while in space, and `-Pvisit=cost` measures frames |
+| `./gradlew runSpaceVisit -Pworld=<save>` | A scripted visit to space, with screenshots in `run-visit`. The save goes in `run-visit/saves`. With `-Pjoin=<address>` it visits a server, where the player `Dev` has to be an operator. `-Pvisit=float` checks weightlessness there as a survival player, for five minutes. `-Pvisit=faces` flies to space and back over each face of a cube of 24 chunks, and `-Pvisit=elytra` counts the rockets for the way up. `-Pvisit=picture` takes pictures of the planet of such a cube, `-Pvisit=sides` from both sides of a portal, `-Pvisit=line` with and without portals, `-Pvisit=built` of a tower and a lake that it builds, `-Pvisit=up` on the way up, and `-Pvisit=east` of the east face. `-Pvisit=reload` reloads the game and the world while in space, and `-Pvisit=cost` measures frames. `-Pvisit=portal` flies through a portal and back and measures each frame, `-Pvisit=portalcost` measures what portals in view cost, and `-Pvisit=ground` looks for the ground at all 12 edges. `-Pslot=<name>` takes a folder of its own, `build/visit-<name>` |
 | `./gradlew test` | The unit tests. They need no game |
 | `./gradlew runUnload` | Watches the overworld unload after its last player went to space. Needs the EULA in `run-measure`, and a cube there |
 | `./gradlew runMeasure` | Measures what five players in space cost a server. `-Plevel=minecraft:overworld` measures the overworld. Needs the EULA in `run-measure`, and a cube of 48 chunks or more there for the overworld |

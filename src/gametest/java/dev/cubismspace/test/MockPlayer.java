@@ -19,6 +19,11 @@ import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
+import qouteall.imm_ptl.core.ducks.IEPlayerMoveC2SPacket;
+import qouteall.imm_ptl.core.portal.Portal;
+import qouteall.imm_ptl.core.portal.global_portals.GlobalPortalStorage;
+import qouteall.imm_ptl.core.teleportation.ServerTeleportationManager;
 
 /** A player on the server without a client. It loads chunks and can change dimension like any other. */
 record MockPlayer(ServerPlayer player, EmbeddedChannel channel) {
@@ -28,6 +33,8 @@ record MockPlayer(ServerPlayer player, EmbeddedChannel channel) {
 		ServerPlayer player = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation());
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		EmbeddedChannel channel = new EmbeddedChannel(connection);
+		// As if the client had the same mods. Immersive Portals sends its packets to everyone.
+		NetworkRegistry.configureMockConnection(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		player.setGameMode(GameType.CREATIVE);
 		player.getAbilities().flying = true;
@@ -51,12 +58,26 @@ record MockPlayer(ServerPlayer player, EmbeddedChannel channel) {
 		return this.move(Vec3.ZERO, ticks);
 	}
 
-	/** Moves the player by the same step each tick, from where the server last put it. */
+	/**
+	 * Moves the player by the same step each tick, from where the server last put it. Like the client of Immersive Portals, it
+	 * tells the server when its eye went through a portal, and goes on behind it.
+	 */
 	boolean move(Vec3 step, int ticks) {
 		for (int i = 0; i < ticks && !this.player.hasDisconnected(); i++) {
 			this.acceptTeleports();
 			Vec3 at = this.player.position().add(step);
-			this.player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(at.x, at.y, at.z, false));
+			Vec3 eye = this.player.getEyePosition();
+			ServerLevel level = this.player.serverLevel();
+			for (Portal portal : GlobalPortalStorage.getGlobalPortals(level)) {
+				if (portal.isMovedThroughPortal(eye, eye.add(step))) {
+					ServerTeleportationManager.of(level.getServer()).onPlayerTeleportedInClient(this.player, level.dimension(), eye, portal.getUUID());
+					at = portal.transformPoint(eye.add(step)).subtract(0.0, this.player.getEyeHeight(), 0.0);
+					break;
+				}
+			}
+			ServerboundMovePlayerPacket packet = new ServerboundMovePlayerPacket.Pos(at.x, at.y, at.z, false);
+			((IEPlayerMoveC2SPacket) packet).ip_setPlayerDimension(this.player.level().dimension());
+			this.player.connection.handleMovePlayer(packet);
 			this.player.tick();
 			EventHooks.fireEntityTickPost(this.player);
 			this.player.connection.tick();
