@@ -22,6 +22,9 @@ public final class CubismSpaceTest {
 		if (Boolean.getBoolean("cubismspace.measure")) {
 			LoadMeasure.register();
 		}
+		if (System.getProperty("cubismspace.crash") != null) {
+			CrashMeasure.register();
+		}
 		if (Boolean.getBoolean("cubismspace.unload")) {
 			UnloadMeasure.register();
 		}

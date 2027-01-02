@@ -176,6 +176,14 @@ neoForge {
 			gameDirectory = project.file('run-measure')
 			systemProperty 'cubismspace.unload', 'true'
 		}
+		// Kills the server while a ship is in a portal, see CrashMeasure.
+		crash {
+			server()
+			sourceSet = sourceSets.gametest
+			loadedMods = [mods.cubismspace, mods.cubismspace_test]
+			gameDirectory = project.file(providers.gradleProperty('slot').map { "build/crash-$it" }.getOrElse('run-measure'))
+			systemProperty 'cubismspace.crash', providers.gradleProperty('crash').getOrElse('check')
+		}
 		// A scripted visit to space with screenshots, see SpaceVisit.
 		spaceVisit {
 			client()

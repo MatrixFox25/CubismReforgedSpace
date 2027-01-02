@@ -37,7 +37,8 @@ import org.slf4j.LoggerFactory;
  * sides of a portal, {@code -Pvisit=built} of a tower and a lake that it builds, {@code -Pvisit=up} on the way up, and
  * {@code -Pvisit=east} of the east face after a stay there. {@code -Pvisit=distant} leaves out the stay.
  * {@code -Pvisit=reload} reloads the resources and the world while in space, and {@code -Pvisit=cost} measures frames.
- * With {@code -Pships}, {@code -Pvisit=deck} stands, walks and builds on the decks of ships, see {@link DeckSteps}.
+ * With {@code -Pships}, {@code -Pvisit=deck} stands, walks and builds on the decks of ships, see {@link DeckSteps}, and
+ * {@code -Pvisit=watch} looks at one from outside, see {@link WatchSteps}.
  */
 @EventBusSubscriber(modid = CubismSpaceTest.MOD_ID, value = Dist.CLIENT)
 public final class SpaceVisit {
@@ -218,6 +219,7 @@ public final class SpaceVisit {
 		case "other" -> PortalLooks.other();
 		case "ground" -> PortalLooks.ground();
 		case "deck" -> DeckSteps.steps();
+		case "watch" -> WatchSteps.steps();
 		case "sides" -> PictureSteps.sides();
 		default -> LOOK;
 	};

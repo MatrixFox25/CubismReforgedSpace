@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.Capabilities;
 
 /** What the ships of {@link CrewTests} carry through the portals: a full chest, a motor with a fan, an engine that burns coal and a seat with a rider. */
-final class CargoTests {
+public final class CargoTests {
 	private static BlockPos on(ServerSubLevel ship, int x, int z) {
 		var box = ship.getPlot().getBoundingBox();
 		return new BlockPos(box.minX() + x, box.minY() + 1, box.minZ() + z);
@@ -36,7 +36,7 @@ final class CargoTests {
 		return block.defaultBlockState();
 	}
 
-	static void load(ServerLevel level, ServerSubLevel ship) {
+	public static void load(ServerLevel level, ServerSubLevel ship) {
 		level.setBlock(on(ship, 0, 0), Blocks.CHEST.defaultBlockState(), 3);
 		ChestBlockEntity chest = (ChestBlockEntity) level.getBlockEntity(on(ship, 0, 0));
 		for (int i = 0; i < chest.getContainerSize(); i++) {

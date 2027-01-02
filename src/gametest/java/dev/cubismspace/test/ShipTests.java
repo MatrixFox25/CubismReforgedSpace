@@ -11,6 +11,7 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -19,6 +20,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.joml.Quaterniond;
@@ -72,6 +74,62 @@ public final class ShipTests {
 	@GameTest(templateNamespace = CubismSpaceTest.MOD_ID, template = EMPTY, timeoutTicks = 1200, batch = "ships_edge")
 	public static void overAnEdgeAndBack(GameTestHelper helper) {
 		crosses(helper, new Vec3(1.0, 1.0, 0.02), new Vec3(SPEED, SPEED, 0.0));
+	}
+
+	/** Ten minutes of the game at rest: levitite in near space over two faces, where the planet still pulls a bit, and iron in space. */
+	@GameTest(templateNamespace = CubismSpaceTest.MOD_ID, template = EMPTY, timeoutTicks = 13000, batch = "ships_float")
+	public static void floatsInPlace(GameTestHelper helper) {
+		ServerLevel home = helper.getLevel().getServer().overworld();
+		ServerLevel space = home.getServer().getLevel(Space.LEVEL);
+		CubismLink.Planet planet = CubismLink.planet(home);
+		Vec3 near = planet.stored(new Vec3(18.0, planet.portals().half() - 100.0, -27.0));
+		Vec3 side = planet.stored(new Vec3(planet.portals().half() - 40.0, 45.0, 18.0));
+		Vec3 far = new Vec3(3000.0, 100.0, 0.0);
+		CrewTests.clear(home);
+		CrewTests.clear(space);
+		area(home, near, true);
+		area(home, side, true);
+		area(space, far, true);
+		WeightlessnessTests.whenTicking(helper, home, near, () -> WeightlessnessTests.whenTicking(helper, home, side, () -> WeightlessnessTests.whenTicking(helper, space, far, () -> {
+			BlockState floating = CargoTests.block("aeronautics:levitite");
+			List<ServerSubLevel> ships = List.of(plate(home, near, 4, floating), plate(home, side, 4, floating), plate(space, far, 4));
+			// A ship that is built and moved has fallen for a moment.
+			ships.forEach(ship -> push((ServerLevel) ship.getLevel(), ship, Vec3.ZERO));
+			helper.runAfterDelay(200, () -> floats(helper, ships, ships.stream().map(ShipTests::at).toList(), List.of(), 12000, () -> {
+				ships.forEach(ship -> remove((ServerLevel) ship.getLevel(), ship));
+				for (ServerLevel level : List.of(home, space)) {
+					new LongArrayList(level.getForcedChunks()).forEach(chunk -> level.setChunkForced(ChunkPos.getX(chunk), ChunkPos.getZ(chunk), false));
+				}
+				helper.succeed();
+			}));
+		})));
+	}
+
+	/**
+	 * Watches that the ships do not shake or turn. In near space they drift by 0.13 blocks in a second toward the top of the level:
+	 * the engine pulls down there in small steps, and Cubism takes that back in one. Single steps differ by up to 0.005, as the engine
+	 * rounds places this far from the origin.
+	 */
+	private static void floats(GameTestHelper helper, List<ServerSubLevel> ships, List<Vec3> places, List<Vec3> steps, int ticks, Runnable done) {
+		List<Vec3> now = ships.stream().map(ShipTests::at).toList();
+		List<Vec3> went = new ArrayList<>();
+		for (int i = 0; i < ships.size(); i++) {
+			ServerSubLevel ship = ships.get(i);
+			helper.assertTrue(!ship.isRemoved(), "ship " + i + " is gone with " + ticks + " ticks to go");
+			Vec3 step = now.get(i).subtract(places.get(i));
+			went.add(step);
+			double turned = ship.logicalPose().orientation().angle();
+			helper.assertTrue(step.length() < 0.01 && Math.min(turned, 2.0 * Math.PI - turned) < 0.001 && (steps.isEmpty() || step.distanceTo(steps.get(i)) < 0.005),
+				"ship " + i + " went " + step + " and turned " + turned + " with " + ticks + " ticks to go");
+			if (ticks % 100 == 0) {
+				area((ServerLevel) ship.getLevel(), now.get(i), true);
+			}
+		}
+		if (ticks == 0) {
+			done.run();
+		} else {
+			helper.runAfterDelay(1, () -> floats(helper, ships, now, places.equals(now) ? List.of() : went, ticks - 1, done));
+		}
 	}
 
 	/** Flies a ship out through a portal and back in, and watches it from the center of the planet. */
@@ -164,10 +222,14 @@ public final class ShipTests {
 
 	/** Builds a plate of iron and makes it a ship. Blocks cannot be placed at every height, so it is built at one and moved. */
 	public static ServerSubLevel plate(ServerLevel level, Vec3 at, int half) {
+		return plate(level, at, half, Blocks.IRON_BLOCK.defaultBlockState());
+	}
+
+	private static ServerSubLevel plate(ServerLevel level, Vec3 at, int half, BlockState block) {
 		BlockPos center = new BlockPos((int) Math.floor(at.x), 100, (int) Math.floor(at.z));
 		List<BlockPos> blocks = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-half, 0, -half), center.offset(half, 0, half))) {
-			level.setBlock(pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
+			level.setBlock(pos, block, 3);
 			blocks.add(pos.immutable());
 		}
 		ServerSubLevel ship = SubLevelAssemblyHelper.assembleBlocks(level, center, blocks, BoundingBox3i.from(blocks));

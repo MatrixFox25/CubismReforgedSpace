@@ -37,6 +37,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
@@ -56,6 +57,10 @@ final class DeckSteps {
 		private boolean seated() {
 			return this.name.startsWith("seat");
 		}
+
+		private int half() {
+			return this.name.startsWith("blocks_") ? Integer.parseInt(this.name.substring(7)) : HALF;
+		}
 	}
 
 	private static final List<Scene> SCENES = List.of(
@@ -68,6 +73,10 @@ final class DeckSteps {
 		// Sideways through the portal, so that the deck is cut across.
 		new Scene("across", new Vec3(1, 0, 0), new Quaterniond().rotateY(0.4), new Vector3d()),
 		new Scene("edge", new Vec3(1, 1, 0), new Quaterniond().rotateZ(-Math.PI / 4.0), new Vector3d()),
+		// Ships of 225, 2025 and 10,201 blocks, for the longest tick and frame.
+		new Scene("blocks_7", new Vec3(0, 1, 0), new Quaterniond(), new Vector3d()),
+		new Scene("blocks_22", new Vec3(0, 1, 0), new Quaterniond(), new Vector3d()),
+		new Scene("blocks_50", new Vec3(0, 1, 0), new Quaterniond(), new Vector3d()),
 		new Scene("seat_up", new Vec3(0, 1, 0), new Quaterniond(), new Vector3d()),
 		new Scene("seat_east", new Vec3(1, 0, 0), new Quaterniond().rotateZ(-Math.PI / 2.0), new Vector3d()),
 		new Scene("seat_down", new Vec3(0, -1, 0), new Quaterniond().rotateX(Math.PI), new Vector3d()),
@@ -75,6 +84,10 @@ final class DeckSteps {
 	);
 
 	private static boolean measuring;
+	private static long frameBegan;
+	private static long longestFrame;
+	private static long tickBegan;
+	private static volatile long longestTick;
 	private static boolean seated;
 	private static String scene = "";
 	private static Vec3 lastEye;
@@ -91,6 +104,8 @@ final class DeckSteps {
 
 	static List<Step> steps() {
 		NeoForge.EVENT_BUS.addListener(DeckSteps::onFrame);
+		NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> tickBegan = System.nanoTime());
+		NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> longestTick = Math.max(longestTick, System.nanoTime() - tickBegan));
 		// How Immersive Portals hands over a ship shows why one jumps.
 		org.apache.logging.log4j.core.config.Configurator.setLevel("qouteall.imm_ptl.core.compat.sable_straddle.client.IPStraddleHandoffLatch", org.apache.logging.log4j.Level.DEBUG);
 		PortalSteps.falls = true;
@@ -125,14 +140,14 @@ final class DeckSteps {
 			ServerLevel level = goes ? server.overworld() : server.getLevel(Space.LEVEL);
 			server.getAllLevels().forEach(CrewTests::clear);
 			Vec3 place = goes ? CubismLink.planet(level).stored(middle) : middle;
-			ServerSubLevel ship = ShipTests.plate(level, place, HALF);
+			ServerSubLevel ship = ShipTests.plate(level, place, at.half());
 			// Something to see the turn of the view by. The plot of a ship holds its blocks.
 			BlockPos corner = new BlockPos(ship.getPlot().getBoundingBox().minX(), ship.getPlot().getBoundingBox().maxY() + 1, ship.getPlot().getBoundingBox().minZ());
-			for (int i = 0; i <= 2 * HALF; i++) {
-				level.setBlock(corner.offset(i, 0, 2 * HALF), Blocks.RED_WOOL.defaultBlockState(), 3);
+			for (int i = 0; i <= 2 * at.half(); i++) {
+				level.setBlock(corner.offset(i, 0, 2 * at.half()), Blocks.RED_WOOL.defaultBlockState(), 3);
 				level.setBlock(corner.offset(0, 0, i), Blocks.BLUE_WOOL.defaultBlockState(), 3);
 			}
-			level.setBlock(corner.offset(5, 1, 2 * HALF), Blocks.GLOWSTONE.defaultBlockState(), 3);
+			level.setBlock(corner.offset(at.half(), 1, 2 * at.half()), Blocks.GLOWSTONE.defaultBlockState(), 3);
 			SubLevelPhysicsSystem.require(level).getPipeline().teleport(ship, new Vector3d(place.x, place.y, place.z), at.turn);
 			SubLevelPhysicsSystem.require(level).getPipeline().resetVelocity(ship);
 		})));
@@ -171,13 +186,18 @@ final class DeckSteps {
 		}));
 		if (goes) {
 			Vec3 speed = at.way.normalize().scale(6.0);
-			steps.add(new Step(5, "out", mc -> fly(mc, speed)));
+			steps.add(new Step(40, "out", mc -> {
+				times("at rest");
+				fly(mc, speed);
+			}));
 			steps.add(new Step(130, mc -> out(mc, at.way) > PORTAL + 6.0, "outside", mc -> {
+				times("out");
 				check(mc.level.dimension() == Space.LEVEL, "in space at " + feet(mc));
 				shot(mc, "d_" + at.name + "_space");
 				fly(mc, speed.reverse());
 			}));
 			steps.add(new Step(130, mc -> out(mc, at.way) < PORTAL - 6.0, "inside", mc -> {
+				times("back");
 				check(mc.level.dimension() == Level.OVERWORLD, "at home at " + feet(mc));
 				fly(mc, Vec3.ZERO);
 			}));
@@ -190,6 +210,10 @@ final class DeckSteps {
 			}));
 			steps.add(new Step(5, "off", mc -> mc.options.keyShift.setDown(false)));
 			steps.add(new Step(30, "stands up", mc -> check(!mc.player.isPassenger() && mc.player.onGround(), "stood up at " + feet(mc))));
+			return;
+		}
+		if (at.name.startsWith("blocks")) {
+			steps.add(new Step(20, "result", mc -> result(mc, at, 2)));
 			return;
 		}
 		steps.add(new Step(goes ? 20 : 100, "result", mc -> {
@@ -274,7 +298,14 @@ final class DeckSteps {
 		begun = feet(mc);
 	}
 
+	private static void times(String part) {
+		LOGGER.info("VISIT TIME {} {}: longest tick {} ms, longest frame {} ms", scene, part, longestTick / 1_000_000, longestFrame / 1_000_000);
+		longestTick = 0;
+		longestFrame = 0;
+	}
+
 	private static void begin(Minecraft mc) {
+		times("before");
 		lastEye = null;
 		frames = 0;
 		crossings = 0;
@@ -285,7 +316,7 @@ final class DeckSteps {
 		measuring = true;
 	}
 
-	private static void fly(Minecraft mc, Vec3 speed) {
+	static void fly(Minecraft mc, Vec3 speed) {
 		server(mc, server -> {
 			for (ServerLevel level : server.getAllLevels()) {
 				ShipTests.ships(level).forEach(ship -> ShipTests.push(level, ship, speed));
@@ -293,7 +324,7 @@ final class DeckSteps {
 		});
 	}
 
-	private static void server(Minecraft mc, java.util.function.Consumer<net.minecraft.server.MinecraftServer> action) {
+	static void server(Minecraft mc, java.util.function.Consumer<net.minecraft.server.MinecraftServer> action) {
 		var server = mc.getSingleplayerServer();
 		server.execute(() -> action.accept(server));
 	}
@@ -344,6 +375,11 @@ final class DeckSteps {
 
 	/** What the player sees of the ship: the place and the turn of the camera in the axes of the ship. */
 	private static void onFrame(RenderFrameEvent.Post event) {
+		long now = System.nanoTime();
+		if (measuring && frameBegan != 0) {
+			longestFrame = Math.max(longestFrame, now - frameBegan);
+		}
+		frameBegan = now;
 		Minecraft mc = Minecraft.getInstance();
 		if (!measuring || mc.level == null || mc.player == null) {
 			return;
