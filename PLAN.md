@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, commit `2517d0f`. That is **`neoforge-1.21.1`** with pull requests 21 and 22, until they are merged |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `e626988` |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
@@ -172,7 +172,7 @@ The stars, the sun and the picture of the planet, and change 3 of Cubism. First 
 then from Distant Horizons.
 
 **So far:** all of it works, in singleplayer and with a real client on a dedicated server. What is left is the frame time on a
-real graphics card. It needs Cubism's pull requests 21 and 22, and the pinned commit has both.
+real graphics card.
 
 Done when
 - [x] Screenshots from 730, 1200, 5000 and 50,000 blocks look right, and no line shows between tiles of different detail. At
