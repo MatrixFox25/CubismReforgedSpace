@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "dev.cubismspace.ship.mixin",
+	"plugin": "dev.cubismspace.ship.mixin.ShipMixins",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ActiveSableCompanionMixin",
+		"CrewEntityMixin",
+		"CrewItemMixin",
+		"CrewLivingMixin",
+		"EntitySubLevelUtilMixin",
+		"SubLevelEntityCollisionMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

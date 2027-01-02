@@ -2,6 +2,8 @@ package dev.cubismspace;
 
 import dev.cubismspace.picture.PictureServer;
 import dev.cubismspace.portal.SpacePortals;
+import dev.cubismspace.ship.Crew;
+import dev.cubismspace.ship.Ships;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -18,6 +20,9 @@ public final class CubismSpace {
 		Weightlessness.register(NeoForge.EVENT_BUS);
 		SpacePortals.register(mod, modBus, NeoForge.EVENT_BUS);
 		PictureServer.register(modBus, NeoForge.EVENT_BUS);
+		if (Ships.LOADED) {
+			Crew.register(NeoForge.EVENT_BUS);
+		}
 		LOGGER.info("Cubism Reforged: Space loaded");
 	}
 }

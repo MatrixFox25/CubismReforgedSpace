@@ -81,6 +81,8 @@ public final class ShipTests {
 		CubismLink.Planet planet = CubismLink.planet(home);
 		Vec3 portal = side.scale(planet.portals().half());
 		Vec3 start = portal.subtract(velocity.scale(2.0));
+		CrewTests.clear(home);
+		CrewTests.clear(space);
 		area(home, planet.stored(portal), true);
 		area(space, portal, true);
 		WeightlessnessTests.whenTicking(helper, home, planet.stored(portal), () -> WeightlessnessTests.whenTicking(helper, space, portal, () -> {

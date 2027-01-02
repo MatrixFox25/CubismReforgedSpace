@@ -12,7 +12,10 @@ public final class CubismSpaceTest {
 
 	public CubismSpaceTest(IEventBus modBus) {
 		if (ModList.get().isLoaded("sable")) {
-			modBus.addListener(RegisterGameTestsEvent.class, event -> event.register(ShipTests.class));
+			modBus.addListener(RegisterGameTestsEvent.class, event -> {
+				event.register(ShipTests.class);
+				event.register(CrewTests.class);
+			});
 		}
 		if (Boolean.getBoolean("cubismspace.measure")) {
 			LoadMeasure.register();

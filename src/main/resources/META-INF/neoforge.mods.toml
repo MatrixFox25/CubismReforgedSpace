@@ -16,6 +16,9 @@ An add-on for the Cubism backport. Fly from your cube planet into space, and on 
 [[mixins]]
 config = "cubismspace.mixins.json"
 
+[[mixins]]
+config = "cubismspace.ships.mixins.json"
+
 [[dependencies.cubismspace]]
 modId = "neoforge"
 type = "required"
@@ -42,6 +45,14 @@ side = "BOTH"
 modId = "ip_aeronautics"
 type = "required"
 versionRange = "[2.10.8,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# The physics of ships, which Create Aeronautics is built on.
+[[dependencies.cubismspace]]
+modId = "sable"
+type = "optional"
+versionRange = "[2.0.7,)"
 ordering = "AFTER"
 side = "BOTH"
 

@@ -1,6 +1,7 @@
 package dev.cubismspace.link;
 
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.gravity.HeldFrame;
 import dev.cubism.time.CubeTime;
 import dev.cubism.worldgen.PlanetMap;
 import dev.cubismspace.geometry.CubeFace;
@@ -8,13 +9,17 @@ import dev.cubismspace.geometry.PortalCube;
 import dev.cubismspace.geometry.Surface;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** What this mod asks Cubism. No other class names a class of Cubism. */
@@ -30,6 +35,26 @@ public final class CubismLink {
 
 	static @Nullable Planet planet(SeamLayout layout) {
 		return layout.hasSpace() && layout.radius <= PortalCube.MAX_PLANET_HALF ? new Planet(layout) : null;
+	}
+
+	/**
+	 * Tells Cubism about entities that stand upright in a frame of their own. It then leaves their pull, view and movement alone.
+	 *
+	 * @param frame   the turn from that frame to the axes of the level, or null for all other entities
+	 * @param release lets go of an entity, before Cubism moves it to another face or to near space
+	 */
+	public static void hold(BiFunction<Entity, Float, @Nullable Quaternionf> frame, Consumer<Entity> release) {
+		HeldFrame.setHolder(new HeldFrame.Holder() {
+			@Override
+			public @Nullable Quaternionf frame(Entity entity, float partialTicks) {
+				return frame.apply(entity, partialTicks);
+			}
+
+			@Override
+			public void release(Entity entity) {
+				release.accept(entity);
+			}
+		});
 	}
 
 	/** The direction from the planet to the sun, in the axes of the up face, at a time of the clock of the level. */
@@ -116,6 +141,16 @@ public final class CubismLink {
 				return null;
 			}
 			return this.layout.cubeOffset(SeamLayout.SPACE, stored.x, stored.y, stored.z);
+		}
+
+		/** The pull at a place in near space, 1 long where it is full and zero where it has ended, or null for a place over a face. */
+		public @Nullable Vec3 nearSpacePull(Vec3 stored) {
+			Vec3 from = this.fromCenter(stored);
+			if (from == null) {
+				return null;
+			}
+			Vec3 pull = this.layout.gravity.spacePull(from.x, from.y, from.z);
+			return pull == null ? Vec3.ZERO : pull;
 		}
 
 		/** Where the level stores a position from the center. */
