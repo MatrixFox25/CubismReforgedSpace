@@ -7,6 +7,7 @@ import dev.cubismspace.picture.ClientPictures;
 import dev.cubismspace.portal.PortalSettings;
 import dev.cubismspace.portal.SpacePortal;
 import dev.cubismspace.ship.Crew;
+import dev.cubismspace.ship.Seats;
 import dev.cubismspace.ship.Ships;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +34,7 @@ public final class CubismSpaceClient {
 		CubismClientLink.floatIn(Space.LEVEL);
 		CubismClientLink.show(PlanetPicture.NEAR_SPACE);
 		if (Ships.LOADED) {
-			Crew.client(ClientWorldLoader::getOptionalWorld, CubismSpaceClient::turnHand);
+			Crew.client(ClientWorldLoader::getOptionalWorld, CubismSpaceClient::turnHand, Seats::turn);
 		}
 		ClientPictures.receiver(PlanetPicture.RECEIVER);
 		NeoForge.EVENT_BUS.addListener(SpaceEffects::onFogColor);

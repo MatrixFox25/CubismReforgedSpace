@@ -25,7 +25,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
@@ -34,6 +36,7 @@ import org.joml.Quaterniondc;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
+import org.joml.Vector3f;
 
 /**
  * The crew of a ship in space stands upright on its deck and is pulled to it, however the ship lies or turns. Sable can already
@@ -64,6 +67,7 @@ public final class Crew {
 	private static LookTurned lookTurned = (player, yaw, pitch) -> {
 	};
 
+	private static SeatTurn seatTurn = (entity, partialTicks) -> null;
 	private static long clientTicks = -1;
 
 	public interface LookTurned {
@@ -73,12 +77,28 @@ public final class Crew {
 	public static void register(IEventBus gameBus) {
 		gameBus.addListener((EntityTickEvent.Pre event) -> tick(event.getEntity()));
 		gameBus.addListener((EntityTickEvent.Post event) -> afterTick(event.getEntity()));
+		// Sable turns the look from the level into the frame of the ship when a player sits down. The look of the crew is in it already.
+		gameBus.addListener(EventPriority.LOWEST, (EntityMountEvent event) -> {
+			if (event.isMounting()) {
+				release(event.getEntityMounting());
+			} else {
+				Quaternionf turn = frame(event.getEntityMounting(), 1.0F);
+				Vector3f up = turn == null ? null : turn.transform(new Vector3f(0.0F, 1.0F, 0.0F));
+				((Crewed) event.getEntityMounting()).cubismspace$setGotUp(up == null ? null : new Vec3(up));
+			}
+		});
 		CubismLink.hold(Crew::frame, Crew::release);
 	}
 
-	public static void client(java.util.function.Function<ResourceKey<Level>, Level> levels, LookTurned turned) {
+	/** How a seat on a ship turns the one who sits on it, or null for one on no ship. */
+	public interface SeatTurn {
+		@Nullable Quaternionf turn(Entity entity, float partialTicks);
+	}
+
+	public static void client(java.util.function.Function<ResourceKey<Level>, Level> levels, LookTurned turned, SeatTurn seats) {
 		clientLevels = levels;
 		lookTurned = turned;
+		seatTurn = seats;
 	}
 
 	static double pull(Entity entity) {
@@ -98,11 +118,14 @@ public final class Crew {
 		if (footing != null) {
 			return new Quaternionf(footing.orientation(partialTicks));
 		}
-		if (!(entity instanceof Player) || !entity.isPassenger() || planetPull(entity, entity.position()) == null) {
+		if (!entity.isPassenger() || planetPull(entity, entity.position()) == null) {
 			return null;
 		}
+		if (entity.level().isClientSide) {
+			return seatTurn.turn(entity, partialTicks);
+		}
 		SubLevel ship = Sable.HELPER.getVehicleSubLevel(entity);
-		return ship == null ? null : new Quaternionf(new Footing(ship, Vec3.ZERO).orientation(partialTicks));
+		return ship == null ? null : new Quaternionf(ship.logicalPose().orientation());
 	}
 
 	private static @Nullable Footing footing(Entity entity) {
@@ -124,6 +147,13 @@ public final class Crew {
 		boolean able = entity instanceof LivingEntity || entity instanceof ItemEntity;
 		if (footing == null && (!able || entity.isPassenger() || entity.isSpectator())) {
 			return;
+		}
+		Vec3 up = ((Crewed) entity).cubismspace$gotUp();
+		((Crewed) entity).cubismspace$setGotUp(null);
+		if (up != null && footing == null && moves(entity)) {
+			// Sable puts the feet of those who get up on the deck, with the body upright in the level. On a ship that lies over, that
+			// is in the deck or behind it.
+			shift(entity, up.subtract(0.0, 1.0, 0.0).scale(entity.getBbHeight() / 2.0));
 		}
 		Vec3 center = center(entity, footing);
 		Vec3 planet = planetPull(entity, center);

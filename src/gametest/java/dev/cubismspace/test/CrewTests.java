@@ -10,6 +10,7 @@ import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -211,6 +213,7 @@ public final class CrewTests {
 		Vec3 start = portal.subtract(velocity.scale(1.5));
 		clear(home);
 		clear(space);
+		Stream.of(home, space).flatMap(each -> each.getEntities(EntityType.SHEEP, sheep -> true).stream()).toList().forEach(Entity::discard);
 		ShipTests.area(home, planet.stored(portal), true);
 		ShipTests.area(space, portal, true);
 		WeightlessnessTests.whenTicking(helper, home, planet.stored(portal), () -> WeightlessnessTests.whenTicking(helper, space, portal, () -> {
@@ -218,6 +221,7 @@ public final class CrewTests {
 			SubLevelPhysicsSystem.require(home).getPipeline().teleport(ship, new Vector3d(planet.stored(start).x, planet.stored(start).y, planet.stored(start).z), turn);
 			helper.runAfterDelay(2, () -> {
 				List<Mate> mates = board(home, ship);
+				CargoTests.load(home, ship);
 				helper.runAfterDelay(30, () -> {
 					mates.forEach(mate -> onDeck(helper, ship, mate, home));
 					ShipTests.push(home, ship, velocity);
@@ -233,6 +237,13 @@ public final class CrewTests {
 		ServerSubLevel ship = ShipTests.ships(level).getFirst();
 		Vec3 at = inSpace ? ShipTests.at(ship) : planet.fromCenter(ShipTests.at(ship));
 		double far = at.subtract(portal).dot(out.normalize());
+		CargoTests.check(helper, level, ship);
+		List<? extends Sheep> riders = Stream.of(home, space).flatMap(each -> each.getEntities(EntityType.SHEEP, sheep -> sheep.isAlive()).stream()).toList();
+		helper.assertTrue(riders.size() == 1, "the riders: " + riders);
+		if (!back && far > 6.0 || back && far < -6.0) {
+			// Immersive Portals takes a mob off its seat when the ship changes level, and puts it back half a second later.
+			helper.assertTrue(riders.getFirst().isPassenger() && riders.getFirst().level() == level, "the rider is not on the seat: " + riders);
+		}
 		for (Mate mate : mates) {
 			unhurt(helper, mate.entity(home, space));
 			if (mate.entity(home, space) instanceof Pig pig) {
@@ -248,6 +259,7 @@ public final class CrewTests {
 			});
 			if (back) {
 				mates.forEach(mate -> mate.entity(home, space).discard());
+				riders.forEach(Entity::discard);
 				ShipTests.remove(level, ship);
 				ShipTests.area(home, planet.stored(portal), false);
 				ShipTests.area(space, portal, false);

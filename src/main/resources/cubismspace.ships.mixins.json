@@ -12,6 +12,9 @@
 		"EntitySubLevelUtilMixin",
 		"SubLevelEntityCollisionMixin"
 	],
+	"client": [
+		"CrewLocalPlayerMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}

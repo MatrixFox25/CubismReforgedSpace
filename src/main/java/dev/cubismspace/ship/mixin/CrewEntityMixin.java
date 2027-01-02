@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Entity.class)
 public abstract class CrewEntityMixin implements Crewed {
 	@Unique private @Nullable Footing cubismspace$footing;
+	@Unique private @Nullable Vec3 cubismspace$gotUp;
 
 	@Override
 	public @Nullable Footing cubismspace$footing() {
@@ -28,6 +29,16 @@ public abstract class CrewEntityMixin implements Crewed {
 	@Override
 	public void cubismspace$setFooting(@Nullable Footing footing) {
 		this.cubismspace$footing = footing;
+	}
+
+	@Override
+	public @Nullable Vec3 cubismspace$gotUp() {
+		return this.cubismspace$gotUp;
+	}
+
+	@Override
+	public void cubismspace$setGotUp(@Nullable Vec3 up) {
+		this.cubismspace$gotUp = up;
 	}
 
 	@WrapMethod(method = "move")

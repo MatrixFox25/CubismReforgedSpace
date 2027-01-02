@@ -1,5 +1,6 @@
 package dev.cubismspace.test.client;
 
+import com.simibubi.create.content.contraptions.actors.seat.SeatBlock;
 import static dev.cubismspace.test.client.SpaceVisit.LOGGER;
 import static dev.cubismspace.test.client.SpaceVisit.check;
 import static dev.cubismspace.test.client.SpaceVisit.command;
@@ -24,7 +25,10 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -49,6 +53,9 @@ final class DeckSteps {
 	private static final int HALF = 5;
 
 	private record Scene(String name, Vec3 way, Quaterniond turn, Vector3d spin) {
+		private boolean seated() {
+			return this.name.startsWith("seat");
+		}
 	}
 
 	private static final List<Scene> SCENES = List.of(
@@ -60,10 +67,15 @@ final class DeckSteps {
 		new Scene("down", new Vec3(0, -1, 0), new Quaterniond().rotateX(Math.PI), new Vector3d()),
 		// Sideways through the portal, so that the deck is cut across.
 		new Scene("across", new Vec3(1, 0, 0), new Quaterniond().rotateY(0.4), new Vector3d()),
-		new Scene("edge", new Vec3(1, 1, 0), new Quaterniond().rotateZ(-Math.PI / 4.0), new Vector3d())
+		new Scene("edge", new Vec3(1, 1, 0), new Quaterniond().rotateZ(-Math.PI / 4.0), new Vector3d()),
+		new Scene("seat_up", new Vec3(0, 1, 0), new Quaterniond(), new Vector3d()),
+		new Scene("seat_east", new Vec3(1, 0, 0), new Quaterniond().rotateZ(-Math.PI / 2.0), new Vector3d()),
+		new Scene("seat_down", new Vec3(0, -1, 0), new Quaterniond().rotateX(Math.PI), new Vector3d()),
+		new Scene("seat_turning", new Vec3(1, 0, 0), new Quaterniond().rotateX(0.5), new Vector3d(0.15, 0.3, 0.1))
 	);
 
 	private static boolean measuring;
+	private static boolean seated;
 	private static String scene = "";
 	private static Vec3 lastEye;
 	private static final Quaternionf LAST_TURN = new Quaternionf();
@@ -130,23 +142,31 @@ final class DeckSteps {
 				ServerLevel level = goes ? server.overworld() : server.getLevel(Space.LEVEL);
 				ServerSubLevel ship = ShipTests.ships(level).getFirst();
 				Vector3d over = onShip(ship, new Vec3(0.5, 2.0, -2.5));
-				server.getPlayerList().getPlayers().getFirst().teleportTo(level, over.x, over.y - 0.9, over.z, 0.0F, 20.0F);
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				player.teleportTo(level, over.x, over.y - 0.9, over.z, 0.0F, 20.0F);
+				if (at.seated()) {
+					var box = ship.getPlot().getBoundingBox();
+					BlockPos seat = new BlockPos(box.minX() + 5, box.minY() + 1, box.minZ() + 3);
+					level.setBlock(seat, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create:white_seat")).defaultBlockState(), 3);
+					SeatBlock.sitDown(level, seat, player);
+				}
 			});
 		}));
 		steps.add(new Step(40, "on deck", mc -> {
 			SubLevel ship = ship(mc);
-			check(mc.player.onGround() && Sable.HELPER.getTrackingSubLevel(mc.player) == ship, "stands on the deck at " + CrewTests.feet(ship, mc.player));
+			check(at.seated() ? mc.player.isPassenger() : mc.player.onGround() && Sable.HELPER.getTrackingSubLevel(mc.player) == ship, (at.seated() ? "sits" : "stands") + " on the deck at " + CrewTests.feet(ship, mc.player));
 			mc.player.setYRot(0.0F);
 			mc.player.setXRot(20.0F);
 			if (at.spin.length() > 0.0) {
 				server(mc, server -> {
-					ServerLevel level = server.getLevel(Space.LEVEL);
+					ServerLevel level = goes ? server.overworld() : server.getLevel(Space.LEVEL);
 					SubLevelPhysicsSystem.require(level).getPipeline().addLinearAndAngularVelocity(ShipTests.ships(level).getFirst(), new Vector3d(), at.spin);
 				});
 			}
 		}));
 		steps.add(new Step(10, "measure", mc -> {
 			shot(mc, "d_" + at.name + "_stand");
+			seated = at.seated();
 			begin(mc);
 		}));
 		if (goes) {
@@ -161,6 +181,16 @@ final class DeckSteps {
 				check(mc.level.dimension() == Level.OVERWORLD, "at home at " + feet(mc));
 				fly(mc, Vec3.ZERO);
 			}));
+		}
+		if (at.seated()) {
+			steps.add(new Step(40, "result", mc -> {
+				result(mc, at, 2);
+				check(mc.player.isPassenger(), "still sits, on " + mc.player.getVehicle());
+				mc.options.keyShift.setDown(true);
+			}));
+			steps.add(new Step(5, "off", mc -> mc.options.keyShift.setDown(false)));
+			steps.add(new Step(30, "stands up", mc -> check(!mc.player.isPassenger() && mc.player.onGround(), "stood up at " + feet(mc))));
+			return;
 		}
 		steps.add(new Step(goes ? 20 : 100, "result", mc -> {
 			result(mc, at, goes ? 2 : 0);
@@ -239,7 +269,7 @@ final class DeckSteps {
 	private static void result(Minecraft mc, Scene at, int portals) {
 		LOGGER.info("VISIT RESULT {}: {} crossings in {} frames, largest jump {} blocks, largest turn {} degrees, eye {} to {} over the deck", at.name, crossings, frames, mostStep, mostTurn, least, most);
 		check(crossings == portals && mostStep < 0.1 && mostTurn < 1.0, "on the ship, nothing moved over " + at.name);
-		check(Math.abs(least - 1.62) < 0.1 && Math.abs(most - 1.62) < 0.1, "both eyes over the deck");
+		check(seated ? most - least < 0.05 : Math.abs(least - 1.62) < 0.1 && Math.abs(most - 1.62) < 0.1, "both eyes over the deck");
 		measuring = false;
 		begun = feet(mc);
 	}
@@ -334,7 +364,8 @@ final class DeckSteps {
 			CubismLink.Planet planet = CubismLink.planet(home);
 			at = mc.level == home ? planet.fromCenter(at) : planet.stored(at);
 		}
-		if (at == null) {
+		if (at == null || at.distanceTo(new Vec3(pose.position().x(), pose.position().y(), pose.position().z())) > 100.0) {
+			// A seated player changes level in the middle of a frame, after the camera was placed.
 			return;
 		}
 		var box = ship.getPlot().getBoundingBox();
