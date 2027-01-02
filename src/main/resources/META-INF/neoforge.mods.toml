@@ -10,7 +10,7 @@ displayName = "Cubism Reforged: Space"
 displayURL = "https://github.com/MatrixFox25/CubismReforgedSpace"
 authors = "MatrixFox25"
 description = '''
-An add-on for the Cubism backport. Fly from your cube planet into space, and on to other planets. Work in progress: fly up to reach space, which is black, empty and without gravity, and fly back home.
+An add-on for the Cubism backport. Fly from your cube planet into space, and on to other planets. Work in progress: fly up to reach space, see your planet from there, and fly back home.
 '''
 
 [[mixins]]
@@ -35,4 +35,11 @@ modId = "cubism"
 type = "required"
 versionRange = "[${cubism_version},)"
 ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.cubismspace]]
+modId = "distanthorizons"
+type = "optional"
+versionRange = "[3.5.0,4)"
+ordering = "NONE"
 side = "BOTH"

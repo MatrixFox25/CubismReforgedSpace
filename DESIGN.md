@@ -145,19 +145,21 @@ projection, as the camera of the game does not see that far.
 
 **Where it comes from**, best source first:
 
-1. **Distant Horizons, if the server has it.** It already keeps LoDs of all ground that was seen, with buildings. The add-on
-   reads them through its API.
-2. **Chunks that the game saves anyway.** When a chunk unloads, the add-on notes the top of its columns.
+1. **Chunks that the game saves anyway.** When a chunk unloads or is saved, the add-on notes the top of its columns. That is as
+   new as the saved world.
+2. **Distant Horizons, if the server has it.** It keeps LoDs of ground that it made itself, and of all that was seen before the
+   add-on was there. The add-on reads them through its API, only for chunks that it did not note itself.
 3. **The map that Cubism makes** from the generator. It covers the whole planet from the start, at 64 columns across a face.
 
 Making a tile never loads a chunk. Tiles are kept with the world and sent to a client when it needs them, a few at a time.
 
-**One picture on both sides.** Cubism's near space must show this same picture past the end of the air, and not its own
-coarse one. Else the planet would change its look in the middle of a portal. The other planets must show there too.
+**One picture on both sides.** Cubism's near space shows this same picture past the end of the air, and not its own
+coarse one. On the way up it fades in between 45 and 85 percent of the way from the ground to a portal. Else the planet would change its look in the middle of a portal. The other planets must show there too.
 
 Distant Horizons does not draw the planet itself: it draws a dimension that the client has, and knows no place in space.
 
-Limits: clouds, mobs and other players do not show on a planet from space.
+Limits: clouds, mobs and other players do not show on a planet from space. All blocks in space cover the planet, even those
+behind it, as the planet is a part of the sky.
 
 ## Loading and unloading
 

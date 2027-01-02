@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.time.CubeTime;
+import dev.cubismspace.geometry.CubeFace;
 import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.world.phys.Vec3;
@@ -83,5 +85,26 @@ class CubismLinkTest {
 
 	private static CubismLink.Planet planet(int size) {
 		return CubismLink.planet(new SeamLayout(size));
+	}
+
+	@Test
+	void theFacesAreThoseOfCubism() {
+		assertEquals(SeamLayout.FACES.length, CubeFace.values().length);
+		for (CubeFace face : CubeFace.values()) {
+			assertEquals(face.name(), SeamLayout.FACES[face.ordinal()].name());
+			int[] m = SeamLayout.rotation(SeamLayout.FACES[face.ordinal()]);
+			assertEquals(m[0] * 2 + m[1] * 3 + m[2] * 5, face.x(2, 3, 5));
+			assertEquals(m[3] * 2 + m[4] * 3 + m[5] * 5, face.y(2, 3, 5));
+			assertEquals(m[6] * 2 + m[7] * 3 + m[8] * 5, face.z(2, 3, 5));
+		}
+	}
+
+	/** Cubism turns the same stars for its near space. In another place they would jump on the way out. */
+	@Test
+	void theStarsStandWhereCubismPutsThem() {
+		SeamLayout layout = new SeamLayout(24);
+		for (int ticks = 0; ticks < 24000; ticks += 1700) {
+			assertTrue(CubismLink.skyTurn(ticks).equals(CubeTime.celestial(layout, SeamLayout.SPACE, ticks), 1.0E-5F), "at " + ticks);
+		}
 	}
 }

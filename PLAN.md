@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `ab26a5f` |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, commit `2517d0f`. That is **`neoforge-1.21.1`** with pull requests 21 and 22, until they are merged |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped, required. 2.10.6 lets ships straddle portals only with Sable 2.0.6, so a version that allows 2.0.7 is needed |
@@ -171,19 +171,36 @@ Not checked: other sizes than Tiny in a game, two players at once, and riders. A
 The stars, the sun and the picture of the planet, and change 3 of Cubism. First from Cubism's map, then from saved chunks,
 then from Distant Horizons.
 
+**So far:** all of it works, in singleplayer and with a real client on a dedicated server. What is left is the frame time on a
+real graphics card. It needs Cubism's pull requests 21 and 22, and the pinned commit has both.
+
 Done when
-- [ ] Screenshots from 600, 1200, 5000 and 50,000 blocks look right, and no line shows between tiles of different detail.
-- [ ] A tower and a lake made by a player show from space after a while, with and without Distant Horizons.
-- [ ] **It is cheap.** With the planet in view and nobody on it, the overworld has no loaded chunks. The frame time, next to
-      the same view without the planet, is written down for a Tiny and a Huge cube at 600 and at 5000 blocks, with the memory
-      and the bytes sent to a client. The aim is less than 1 ms for each frame on the user's computer.
-- [ ] Making tiles never loads a chunk, and does not raise the tick time of the server.
-- [ ] Cubism's near space shows the same picture. Screenshots just before and just after the exit, over the up, east and down
+- [x] Screenshots from 730, 1200, 5000 and 50,000 blocks look right, and no line shows between tiles of different detail. At
+      600 blocks a player is inside the portals of a Tiny cube, in Cubism's near space. There the same picture shows.
+- [x] A tower and a lake made by a player show from space after a while, with and without Distant Horizons. They showed within
+      seconds after the player left. Ground that only Distant Horizons knew showed too.
+- [ ] **It is cheap.** With the planet in view and nobody on it, the overworld keeps only its spawn chunks. The costs are in
+      the table below. Still open: less than 1 ms for each frame on the user's computer.
+- [x] Making tiles never loads a chunk, and does not raise the tick time of the server. Noting a chunk takes about 0.05 ms,
+      once when the game saves or unloads it. All else runs on threads of its own.
+- [x] Cubism's near space shows the same picture. Screenshots just before and just after the exit, over the up, east and down
       faces, show the planet at the same size, place and side, with the same detail.
-- [ ] The day side of the planet agrees with the time on the ground at four times of day.
-- [ ] A storm at home does not dim the light in space.
-- [ ] Blocks in front of the planet cover it. What happens to blocks behind it is written down.
-- [ ] Changing worlds, reloading resources and leaving the game while in space leave no errors in the log.
+- [x] The day side of the planet agrees with the time on the ground at four times of day. Both ask Cubism for the sun.
+- [x] A storm at home does not dim the light in space.
+- [x] Blocks in front of the planet cover it. Blocks behind it cover it too, as the planet is a part of the sky.
+- [x] Changing worlds, reloading resources and leaving the game while in space leave no errors in the log.
+
+The cost for a client in the worst case, a planet that somebody saw all of, with hills and trees everywhere. The frames are
+from a computer **without a graphics card**, where an empty space takes 4.5 to 5 ms. So they only compare.
+
+| Half of the cube | Distance | Frame | Memory for meshes | Tiles | Sent, packed |
+|---|---|---|---|---|---|
+| 192 (Tiny) | 600 | 86 ms | 54 MB | 225 | 0.7 MB |
+| 192 (Tiny) | 5000 | 12 ms | 5 MB | 24 | 0.1 MB |
+| 1024 (Huge) | 600 | 212 ms | 181 MB, and more to come | 647 of about 980 | 2.3 MB |
+| 1024 (Huge) | 5000 | 29 ms | 19 MB | 72 | 0.3 MB |
+
+Not checked: a real graphics card, shader packs, two players, and a larger planet with real ground.
 
 ## Milestone 5: Portals
 
@@ -365,6 +382,7 @@ The ship support that milestone 6 builds on is in the pinned commit.
 | 8 | A planet map for each cube, with colors for biomes of mods. Now there is one for each server | Milestone 9 |
 | 9 | A sky without air, for the Moon and Mercury | Milestone 9 |
 | 10 | Do not kick a player who falls for a long time over a cube | Milestone 3 |
+| 11 | Give the map of the planet its land colors on a dedicated server | Milestone 4 |
 
 Useful later: a small public API, and published builds.
 

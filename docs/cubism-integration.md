@@ -2,14 +2,14 @@
 
 Facts about Cubism and Minecraft that the design depends on. Read this before you touch the Cubism link or the travel code.
 
-- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `ab26a5f` (2027-01-01). Paths
-  below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
+- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1` of 2027-01-01 with pull requests 21
+  and 22 on top, commit `2517d0f`. Paths below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
 - **Minecraft:** the sources of 1.21.1 with NeoForge 21.1.268, as the Gradle task `createMinecraftArtifacts` makes them.
 
 Everything here was **read in the code, not seen in a running game**, unless it says so. When the pinned commit changes,
 check this file again.
 
-What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 47 game tests.
+What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 49 game tests.
 
 ## Which branch
 
@@ -62,7 +62,8 @@ None of this is a promised API. All of it is `public` today.
 
 What the add-on **cannot** use:
 
-- `CubeSky` and `PlanetView` draw only while the current level is a cube, and the planet mesh is not public.
+- `CubeSky` and `PlanetView` draw only while the current level is a cube, and the planet mesh is not public. But an add-on can
+  draw the planet there in their place, with `CubeSky.setSpaceView` (pull request 22).
 - Cubism keeps the planet map on the client in a private field. The add-on has to send its own copy. It is at most 331,776
   bytes, and the limit for one packet to the client is 1,048,576.
 
@@ -103,8 +104,8 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 11. **Commands in the overworld take the coordinates of the cube**, with 0 at its center. In the space dimension they are the
     normal ones.
 12. **The weather of the overworld counts in every dimension.** The biome of space keeps the rain away, but a storm at home
-    still dims the light there. The client gets the strength of the rain from the server while it fades, so setting it back
-    on the client would flicker.
+    would dim the light there by a third. The client gets the strength of the rain from the server while it fades, so setting
+    it back on the client would flicker. The add-on puts the light back where the client mixes it (`SpaceEffects`).
 13. **The place of a player during its tick is a guess.** The server moves the player by its own reckoning in the player tick,
     and takes that back at the end. `PlayerTickEvent.Post` comes before that, and a place read there is off by up to a step.
     `EntityTickEvent.Post` comes after it. The movement that the client sent is `getKnownMovement`.
@@ -115,6 +116,14 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
 16. **A player at rest just inside a portal hovers.** The pull starts from zero there, and vanilla sets a speed under 0.003
     to zero each tick. So a player without speed does not start to fall within about the first 11 blocks. Sneak ends it. This
     happens when the server lags as the player arrives: it takes the movement back ("moved too quickly"), which stops the player.
+17. **Only a client knows the color of grass.** It comes from a texture, so a dedicated server got 0, and the land of the map
+    was black. Cubism's pull request 21 fills the color table at each start of a server, with a formula. The add-on needs that
+    too, for the grass of saved chunks.
+18. **A chunk that is not there yet counts as plains.** So the rain of the overworld fell in space for a moment after each
+    arrival, though the biome of space has none. The add-on turns off the weather there by itself.
+    The same made the background blue for a moment, as vanilla mixes the sky color of the biome into the fog.
+19. **Coordinates of a command in near space count from the center of the planet**, as in `tp @s 0 2000 0`. But `facing 0 0 0`
+    does not look at the center. A scripted client has to turn its head itself.
 
 ## What keeps the overworld loaded
 
