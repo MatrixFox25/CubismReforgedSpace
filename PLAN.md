@@ -8,7 +8,7 @@ Read [DESIGN.md](DESIGN.md) first. This file says in which order to build it and
 |---|---|
 | Minecraft / loader / Java | 1.21.1 / NeoForge 21.1.268 / 21, the same as the Cubism backport |
 | Build | ModDevGradle 2.0.150 with Parchment 2024.11.17, the same as the backport. One module |
-| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `7d7f1fd` |
+| Cubism | Repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch **`neoforge-1.21.1`**, commit `41ff5fd` |
 | Mod id | `cubismspace` |
 | Ships | Create 6.0.10, Create Aeronautics 1.3.3, and Sable **2.0.7**. Cubism's ship support does not work with 2.0.6 |
 | Portals | Immersive Portals Revamped 2.10.8, required. It is only on CurseForge |
@@ -249,7 +249,7 @@ the second of two measurements:
 **The light at a portal.** In near space the light went by the local time below, and in space it is always that of noon. So on the
 evening and night sides, players and things became brighter at once behind the portal. Decided: the sun always shines out of the
 air, so near space gives way. Change 12 of Cubism does this. With it, the pictures of two players show the same light on both
-sides of the portal. **Open until the pinned commit has change 12.** The shadow of the planet is left out on both sides.
+sides of the portal. The shadow of the planet is left out on both sides.
 
 Not checked: a real graphics card, shader packs, Distant Horizons together with the portals, a slow connection, planets of other
 sizes than Tiny, and someone who rides something. Things behind a portal show only from about half of the view distance, see

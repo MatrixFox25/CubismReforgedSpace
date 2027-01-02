@@ -2,14 +2,14 @@
 
 Facts about Cubism and Minecraft that the design depends on. Read this before you touch the Cubism link or the travel code.
 
-- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `7d7f1fd` (2027-01-02). Paths
+- **Cubism:** repository `MatrixFox25/Cubism-1.21.1-Neoforge`, branch `neoforge-1.21.1`, commit `41ff5fd` (2027-01-02). Paths
   below are inside that repository. `cube/` stands for `common/src/main/java/dev/cubism/cube/`, and so on.
 - **Minecraft:** the sources of 1.21.1 with NeoForge 21.1.268, as the Gradle task `createMinecraftArtifacts` makes them.
 
 Everything here was **read in the code, not seen in a running game**, unless it says so. When the pinned commit changes,
 check this file again.
 
-What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 49 game tests.
+What was run: `./gradlew build` of Cubism passes on Java 21, and so do its 50 game tests.
 
 ## Which branch
 
