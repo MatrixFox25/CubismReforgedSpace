@@ -1,8 +1,11 @@
 package dev.cubismspace.link;
 
+import dev.cubism.client.OpenSpace;
 import dev.cubism.client.render.CubeSky;
 import dev.cubism.client.render.SpaceView;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -32,6 +35,11 @@ public final class CubismClientLink {
 				shown.draw(view, projection, camera, new Vector3f(sun), share);
 			}
 		});
+	}
+
+	/** Floating in this level is as in the near space of Cubism: what shows as up there stays so here, and nothing rolls on the way. */
+	public static void floatIn(ResourceKey<Level> space) {
+		OpenSpace.setLevels(level -> level.dimension() == space);
 	}
 
 	private CubismClientLink() {

@@ -110,9 +110,10 @@ notes). Never wait for it on the server thread. Do not call it when the overworl
     and takes that back at the end. `PlayerTickEvent.Post` comes before that, and a place read there is off by up to a step.
     `EntityTickEvent.Post` comes after it. The movement that the client sent is `getKnownMovement`.
 14. **Creative flight in near space keeps its own up.** It is the last one from before, not "away from the planet". After a
-    change of dimension that is Y. So jump and sneak do not lead away from a side face or toward it there.
+    command it is that of the place before. A scripted client has to fall for a moment where the planet pulls. That turns it
+    upright. `OpenSpace` lets this go on in the space dimension.
 15. **The loading screen releases all keys.** The game reads the keyboard again after it, so a player notices nothing, but a
-    scripted client has to press its keys again.
+    scripted client has to press its keys again. There is none at a portal, only after a command.
 16. **A player at rest just inside a portal hovers.** The pull starts from zero there, and vanilla sets a speed under 0.003
     to zero each tick. So a player without speed does not start to fall within about the first 11 blocks. Sneak ends it. This
     happens when the server lags as the player arrives: it takes the movement back ("moved too quickly"), which stops the player.
@@ -158,11 +159,11 @@ Read this for trial C and milestone 9.
 | Need | Hook |
 |---|---|
 | Check each player on the server | `PlayerTickEvent.Post` |
-| Change dimension | `changeDimension` with a `DimensionTransition` |
+| Change dimension | The portals of Immersive Portals. Without them, `changeDimension` with a `DimensionTransition` |
 | Own sky, no clouds, no weather | `RegisterDimensionSpecialEffectsEvent`, with `renderSky`, `renderClouds` and `renderSnowAndRain` of `IDimensionSpecialEffectsExtension` |
 | Another screen in place of the loading screen, if portals fail | `RegisterDimensionTransitionScreenEvent`, which takes a pair of dimensions |
 | Gravity | No event. A mixin in `Entity.getGravity`, which all entities ask |
-| Jump and sneak in space | `MovementInputUpdateEvent` on the client |
+| Jump and sneak in space | None. Cubism does it, see `OpenSpace` |
 
 Outside a cube, Cubism's own sky code hands over to vanilla, which then calls the sky hook above. So a custom sky should work
 next to Cubism without a mixin.

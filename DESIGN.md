@@ -63,11 +63,15 @@ Cubism's near space the same cube stands around the planet, and shows from insid
   one set of axes. So the views of two portals fit together at their shared edge.
 - They do not lead to the six faces. That would need a turn for each, and a ship at an edge would be pulled apart.
 - **Distance:** each stands where Cubism's pull ends over the middle of a face, 624 blocks up for the smallest planet and
-  1332 for a Huge one, but never more than 2200 (a setting). The pull is zero on both sides.
-- **What is seen through them:** the ground is at least 580 blocks away there, more than the largest render distance. So the
-  view has a picture of the planet, the sky, and ships and players that are near.
-- **Cost:** a view through a portal draws a second world. Portals are drawn only when a player is within about 200 blocks.
-  Beyond that the picture of the planet stands in, and it looks the same.
+  1332 for a Huge one, but never more than 2200. The pull is zero on both sides.
+- **What is seen through them:** only ships, blocks, players and mobs that are near. The sky and the planet are the same on both
+  sides, so those of the own side stay, and the portal draws nothing but what stands behind it. That leaves no line to see.
+- **Cost:** a view through a portal draws a second world. Portals are drawn only when a player is within 200 blocks (a setting),
+  and the server loads what is behind them only for players within 256 blocks. The ground is at least 580 blocks away there, so a
+  portal never loads it.
+- The server loads the other side around the place where the player would be there, and by half of the view distance at most
+  before the portal. So with a view of 10 chunks, things behind a portal show from about 80 blocks before it.
+- **They are made anew at each start** and when the setting changes, so they are right after an update or a change of size.
 - A ship can touch two portals at once, at an edge. Trial B showed that this works. Three at once, at a corner, was not tried.
 - **They need a portal type of our own.** Revamped takes a portal for broken when its middle is more than 100 blocks below the
   world. That is so under the down face of every planet, and beside a large one.
@@ -84,7 +88,7 @@ The table has the exit for each size of Cubism:
 | Large | 640 | 1691 | 1051 |
 | Huge | 1024 | 2356 | 1332 |
 | Giant | 2048 | 4130 | 2082 |
-| Colossal | 4096 | 6296 | 2200, by the setting |
+| Colossal | 4096 | 6296 | 2200, the limit |
 | Absurd, Basically Infinite | 32768 and more | | No space travel with ships, see "Limits" |
 
 The code must ask Cubism for the radius and not copy these numbers.
@@ -210,13 +214,13 @@ A ship would jerk or stand still. This needs a change in Cubism.
 In Cubism's near space, "up" points away from the planet. If space had a fixed "up", the view would roll by a quarter turn or
 more behind a portal, and a ship that left over a side face would seem to lie on its side for the rest of the trip. So:
 
-- **In the region of a planet**, "up" points away from the planet, just as in Cubism's near space. Nothing turns at a portal.
+- **Where the planet pulls**, "up" points away from it. Cubism does this.
+- **Past the pull**, in near space and in space alike, "up" stays what it was. Only the mouse turns the view. Who comes from the
+  ground has the planet below, and nothing turns at a portal.
 - **On board of a ship in space**, "up" is that of the ship, as the deck pulls.
-- **In open space**, without a ship, "up" stays what it was.
-- On coming near the next planet, it eases over to that planet.
+- On coming near the next planet, "up" stays too, until the pull takes over.
 
-Cubism already has a camera, mouse look and movement for this, but only inside a cube dimension. It has to be opened up for
-the space dimension.
+Cubism has a camera, mouse look and movement for this. The add-on tells it that the space dimension is open space.
 
 ## The space dimension
 
@@ -313,7 +317,7 @@ this and keep that planet flat, with a message in the log.
 
 ## Settings
 
-Server: space travel on or off, height of the portals, cruise factor, planets move or stand still, push of propellers in
+Server: space travel on or off, cruise factor, planets move or stand still, push of propellers in
 space. Client: distance at which portals are drawn, detail of planets. Nothing else until someone needs it.
 
 ## How the code is split
@@ -327,9 +331,6 @@ space. Client: distance at which portals are drawn, detail of planets. Nothing e
 | Weightlessness | Gravity and movement in space | Minecraft |
 | Sky (client only) | Stars, sun, planets | Geometry, Planet pictures |
 | Cubism link, Ship link, Ad Astra link | Every call into Cubism, Sable and Ad Astra | That mod |
-
-Until there are portals, **Round trip** stands in for them: it moves a player who passes the place of one, with a loading
-screen.
 
 Only the links name classes of the other mods. Fixes that make Cubism and Immersive Portals work together belong in Cubism,
 as they matter without this add-on too.

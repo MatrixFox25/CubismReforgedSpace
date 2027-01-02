@@ -37,6 +37,14 @@ versionRange = "[${cubism_version},)"
 ordering = "AFTER"
 side = "BOTH"
 
+# Immersive Portals Revamped. It brings the portals, and carries ships through them.
+[[dependencies.cubismspace]]
+modId = "ip_aeronautics"
+type = "required"
+versionRange = "[2.10.8,)"
+ordering = "AFTER"
+side = "BOTH"
+
 [[dependencies.cubismspace]]
 modId = "distanthorizons"
 type = "optional"

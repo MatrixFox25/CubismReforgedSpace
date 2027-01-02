@@ -210,6 +210,12 @@ public final class SpaceVisit {
 		case "reload" -> PictureSteps.reload();
 		case "east" -> PictureSteps.east(true);
 		case "distant" -> PictureSteps.east(false);
+		case "portal" -> PortalSteps.steps(Integer.getInteger("cubismspace.visit.times", 2));
+		case "line" -> PortalLooks.lines();
+		case "portalcost" -> PortalLooks.cost();
+		case "setting" -> PortalLooks.setting();
+		case "other" -> PortalLooks.other();
+		case "ground" -> PortalLooks.ground();
 		case "sides" -> PictureSteps.sides();
 		default -> LOOK;
 	};
@@ -246,9 +252,10 @@ public final class SpaceVisit {
 		}
 		minecraft.options.pauseOnLostFocus = false;
 		// The trips land, which ends the flight, and start it again by themselves.
-		if (!"faces".equals(VISIT) && !"elytra".equals(VISIT)) {
+		if (!"faces".equals(VISIT) && !"elytra".equals(VISIT) && !PortalSteps.falls) {
 			minecraft.player.getAbilities().flying = minecraft.player.getAbilities().mayfly;
 		}
+		PortalSteps.tick(minecraft);
 		Step now = STEPS.get(step);
 		boolean late = ++ticks >= now.ticks();
 		if (late || now.until() != null && now.until().test(minecraft)) {

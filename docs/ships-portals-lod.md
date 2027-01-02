@@ -1,12 +1,12 @@
 # Ships, portals and Distant Horizons
 
 Facts behind the choices in [DESIGN.md](../DESIGN.md). All of this was **read in code, not seen in a running game**, except
-the sections "Trial A" and "Trial B".
+the sections "Trial A", "Trial B" and "Our portals".
 
 | Mod | Version read | License |
 |---|---|---|
 | Sable, the library that moves the ships of Create Aeronautics | 2.0.7, tag `mc1.21.1-2.0.7-neoforge` | PolyForm Shield 1.0.0 |
-| Immersive Portals Revamped, from `github.com/dns54/immersive-portals-revamped` | 2.10.6, commit `f528bc4` (2026-12-15) | PolyForm Shield 1.0.0, with Apache-2.0 parts |
+| Immersive Portals Revamped, from `github.com/Alex-Guha/immersive-portals-revamped` | 2.10.8, tag `v2.10.8`. The trials ran with 2.10.6 | PolyForm Shield 1.0.0, with Apache-2.0 parts |
 | Distant Horizons | 3.5.0 | LGPL-3.0 |
 | Ship support of Cubism | Branch `claude/affectionate-cannon-43fehg`, read at commit `c27683c`. Merged into the pinned commit | MIT |
 
@@ -26,20 +26,20 @@ competing copy. So both are mods that players install, and **none of their code 
 
 | | Straddling | One step |
 |---|---|---|
-| When | Sable **2.0.6 exactly** (`IPSableBackendVersion`) | Any other version |
+| When | Sable 2.0.6 and, since Revamped 2.10.8, 2.0.7 | Any other version |
 | How | A copy of the front half on the other side, then a hand-off at the same place and speed | The whole ship jumps when it touches the portal |
 | Speed | Kept | **Set to zero** |
 | Place | Exact | Pushed out by half its size and 2 blocks |
 
 Only straddling is seamless. **Cubism's ship support uses Sable 2.0.7**, and trial A
-showed that it does not work with 2.0.6. So Revamped has to allow 2.0.7.
+showed that it does not work with 2.0.6. So 2.10.8 is the oldest version of Revamped for this add-on.
 
 - Its ship code reads a portal as a flat rectangle. The box-shaped portal of Immersive Portals is not for ships.
 - Portals as large as ours must be of the "global" kind. Ships find those too (`IPPortalLookup`), and ships fly through the
   floors of its dimension stacks, which are global. Several flat global portals that meet at an edge are not something it
   mentions.
-- Global portals count up to 256 blocks from a player on the server (`ChunkVisibility`). Other portals only up to 128,
-  measured to their middle.
+- The server loads the other side of a global portal for every player within **256 chunks** of it (`ChunkVisibility`). See "Our
+  portals".
 
 ## What stands between Cubism and Revamped
 
@@ -93,6 +93,27 @@ Sable's physics library is the same in both versions.
 - A dedicated server with a real client, a second player, and Sodium, shader packs or Distant Horizons.
 - The view with more than one cube in sight. The change for point 5 draws one.
 - The frame time. A software renderer says nothing about it.
+
+## Our portals
+
+Milestone 5 put the cube of portals up, with Revamped 2.10.8 and changes 1 and 2 of Cubism. What is good to know:
+
+- **The client crosses first.** It tells the server with a packet when the eye of the player went through a portal, and the server
+  checks it. The eye is the one of vanilla, 1.62 blocks over the feet along Y. Cubism's camera stands along "up". So over a side
+  face the camera is past the portal some frames before or after the player is. Revamped then draws from the other side, and as
+  both sides look the same, nothing shows.
+- **Other entities** cross on the server, in the tick in which their eye passes.
+- **"Fuse view"** (`Portal.setFuseView`) draws only blocks and entities through a portal, and no sky. The sky of the own side
+  stays. It is right for two places that look the same.
+- **A global portal loads too much.** It loads chunks for everyone within 4,096 blocks, and does not ask
+  `Portal.broadcastToPlayer` for that, though it does for other portals. 961 chunks of near space stayed loaded for as long as
+  someone was in the space around the planet. Our portal type says on the server that it is infinitely far from everyone who is
+  more than 256 blocks away.
+- **How far it loads:** the view distance less the distance to the portal, in chunks, around the place where the player would be on
+  the other side. So with a view of 10 chunks, the first things behind a portal show from 80 blocks before it.
+- **Portals are saved with the world.** The add-on takes its own away at each start and makes new ones.
+- **A test player** has to send what the client of Revamped sends: each movement names its dimension, and a crossing needs the
+  packet. See `MockPlayer`.
 
 ## Trial B: a ship through a large portal
 

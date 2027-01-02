@@ -190,7 +190,7 @@ public final class WeightlessnessTests {
 	}
 
 	/** Keeps the chunk loaded, and runs the task when entities tick in it. */
-	private static void whenTicking(GameTestHelper helper, ServerLevel level, Vec3 at, Runnable task) {
+	static void whenTicking(GameTestHelper helper, ServerLevel level, Vec3 at, Runnable task) {
 		force(level, at, true);
 		helper.runAfterDelay(1, () -> {
 			if (level.isPositionEntityTicking(BlockPos.containing(at))) {
@@ -206,7 +206,7 @@ public final class WeightlessnessTests {
 		helper.succeed();
 	}
 
-	private static void force(ServerLevel level, Vec3 at, boolean forced) {
+	static void force(ServerLevel level, Vec3 at, boolean forced) {
 		ChunkPos chunk = new ChunkPos(BlockPos.containing(at));
 		level.setChunkForced(chunk.x, chunk.z, forced);
 	}

@@ -40,11 +40,28 @@ repositories {
 			includeGroup 'maven.modrinth'
 		}
 	}
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'CurseMaven'
+				url = 'https://cursemaven.com'
+			}
+		}
+		filter {
+			includeGroup 'curse.maven'
+		}
+	}
 }
 
 dependencies {
 	// The mod project of the included build, see settings.gradle.
 	implementation 'dev.cubism:neoforge'
+	// The portals. A jar of your own can take its place.
+	def portals = providers.gradleProperty('portals_jar').map { files(it) }
+	if (!portals.present && !portals_file) {
+		throw new GradleException('The file number of Immersive Portals Revamped is not in gradle.properties yet. Pass -Pportals_jar=<its jar>.')
+	}
+	implementation portals.present ? portals.get() : "curse.maven:immersive-portals-aeronautics-${portals_project}:${portals_file}"
 	// Optional. Only its API is used, and only DistantGround names it.
 	compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 	if (providers.gradleProperty('distanthorizons').present) {
@@ -129,12 +146,20 @@ neoForge {
 			client()
 			sourceSet = sourceSets.gametest
 			loadedMods = [mods.cubismspace, mods.cubismspace_test]
-			gameDirectory = project.file('run-visit')
+			// -Pslot=<name> takes a folder of its own, so that two visits can run at the same time.
+			gameDirectory = project.file(providers.gradleProperty('slot').map { "build/visit-$it" }.getOrElse('run-visit'))
 			systemProperty 'cubismspace.visit', providers.gradleProperty('visit').getOrElse('look')
 			if (providers.gradleProperty('face').present) {
 				systemProperty 'cubismspace.visit.face', providers.gradleProperty('face').get()
 			}
+			if (providers.gradleProperty('times').present) {
+				systemProperty 'cubismspace.visit.times', providers.gradleProperty('times').get()
+			}
 			programArguments.addAll('--width', '1280', '--height', '720')
+			// For a second player on the same server.
+			if (providers.gradleProperty('name').present) {
+				programArguments.addAll('--username', providers.gradleProperty('name').get())
+			}
 			if (providers.gradleProperty('join').present) {
 				programArguments.addAll('--quickPlayMultiplayer', providers.gradleProperty('join').get())
 			} else if (providers.gradleProperty('world').present) {
